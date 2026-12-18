@@ -29,11 +29,34 @@ CATEGORIES = {"film", "song", "book", "art", "other"}
 YEAR_REQUIRED = ("schema", "year", "jurisdiction", "works")
 YEAR_ALLOWED = {"schema", "year", "jurisdiction", "intro", "sources", "works"}
 
-WORK_REQUIRED = ("id", "title", "category", "creators", "published",
-                 "pd_date", "hook", "free", "protected", "caveats", "sources")
-WORK_ALLOWED = {"id", "title", "category", "creators", "published", "pd_date",
-                "pd_basis", "hook", "free", "protected", "caveats", "notes",
-                "sources"}
+WORK_REQUIRED = (
+    "id",
+    "title",
+    "category",
+    "creators",
+    "published",
+    "pd_date",
+    "hook",
+    "free",
+    "protected",
+    "caveats",
+    "sources",
+)
+WORK_ALLOWED = {
+    "id",
+    "title",
+    "category",
+    "creators",
+    "published",
+    "pd_date",
+    "pd_basis",
+    "hook",
+    "free",
+    "protected",
+    "caveats",
+    "notes",
+    "sources",
+}
 
 CREATOR_REQUIRED = ("name",)
 CREATOR_ALLOWED = {"name", "role"}
@@ -45,8 +68,17 @@ UPCOMING_REQUIRED = ("schema", "items")
 UPCOMING_ALLOWED = {"schema", "items"}
 
 UPCOMING_ITEM_REQUIRED = ("id", "title", "category", "pd_date", "sources")
-UPCOMING_ITEM_ALLOWED = {"id", "title", "category", "creators", "published",
-                         "pd_date", "pd_basis", "note", "sources"}
+UPCOMING_ITEM_ALLOWED = {
+    "id",
+    "title",
+    "category",
+    "creators",
+    "published",
+    "pd_date",
+    "pd_basis",
+    "note",
+    "sources",
+}
 
 
 class Validator:
@@ -92,8 +124,7 @@ class Validator:
         try:
             return json.loads(text, object_pairs_hook=self._pairs_hook)
         except json.JSONDecodeError as exc:
-            self.prob(fname, "",
-                      f"invalid JSON at line {exc.lineno} column {exc.colno}: {exc.msg}")
+            self.prob(fname, "", f"invalid JSON at line {exc.lineno} column {exc.colno}: {exc.msg}")
             return None
 
     # --- path helpers -----------------------------------------------------
@@ -164,8 +195,7 @@ class Validator:
         if value == "":
             self.prob(self.fname, path, "must not be empty")
         parsed = urllib.parse.urlparse(value)
-        if parsed.scheme != "https" or not parsed.netloc or any(
-                c.isspace() for c in value):
+        if parsed.scheme != "https" or not parsed.netloc or any(c.isspace() for c in value):
             self.prob(self.fname, path, "source must be an https URL")
 
     # --- keys -------------------------------------------------------------
@@ -173,8 +203,7 @@ class Validator:
     def check_keys(self, path, obj, allowed, required):
         for key in obj:
             if key not in allowed:
-                self.prob(self.fname, self.join_path(path, key),
-                          f"unknown field: {key}")
+                self.prob(self.fname, self.join_path(path, key), f"unknown field: {key}")
         for key in required:
             if key not in obj:
                 self.prob(self.fname, path, f"missing field: {key}")
@@ -208,10 +237,8 @@ class Validator:
                 self.check_string(cpath, value)
             elif key == "pd_date":
                 dated = self.check_date(cpath, value)
-                if (dated is not None and year_date is not None
-                        and dated <= year_date):
-                    self.prob(self.fname, cpath,
-                              f"must be after {year_date.isoformat()}")
+                if dated is not None and year_date is not None and dated <= year_date:
+                    self.prob(self.fname, cpath, f"must be after {year_date.isoformat()}")
             elif key == "basis":
                 self.check_string(cpath, value)
 
@@ -252,18 +279,18 @@ class Validator:
             elif key == "published":
                 if type(value) is not int:
                     self.prob(self.fname, wpath, "must be an integer")
-                elif (year_is_int and "pd_basis" not in work
-                        and value + 96 != ref_year):
-                    self.prob(self.fname, wpath,
-                              f"published {value} does not enter in {ref_year} "
-                              f"(expected {ref_year - 96}); "
-                              f"add pd_basis to explain")
+                elif year_is_int and "pd_basis" not in work and value + 96 != ref_year:
+                    self.prob(
+                        self.fname,
+                        wpath,
+                        f"published {value} does not enter in {ref_year} "
+                        f"(expected {ref_year - 96}); "
+                        f"add pd_basis to explain",
+                    )
             elif key == "pd_date":
                 dated = self.check_date(wpath, value)
-                if (dated is not None and year_is_int
-                        and dated.isoformat() != expected_pd):
-                    self.prob(self.fname, wpath,
-                              f"pd_date must be {expected_pd}")
+                if dated is not None and year_is_int and dated.isoformat() != expected_pd:
+                    self.prob(self.fname, wpath, f"pd_date must be {expected_pd}")
             elif key == "pd_basis":
                 self.check_string(wpath, value)
             elif key == "hook":
@@ -314,9 +341,7 @@ class Validator:
                     if len(value) == 0:
                         self.prob(self.fname, wpath, "needs at least one source")
                     for i, entry in enumerate(value):
-                        self.check_source(self.join_path(wpath,
-                                                         self.seg_index(i)),
-                                          entry)
+                        self.check_source(self.join_path(wpath, self.seg_index(i)), entry)
 
     # --- year file ---------------------------------------------------------
 
@@ -346,8 +371,7 @@ class Validator:
                 else:
                     year_is_int = True
                     if value != fname_year:
-                        self.prob(self.fname, fpath,
-                                  f"year must be {fname_year}")
+                        self.prob(self.fname, fpath, f"year must be {fname_year}")
             elif key == "jurisdiction":
                 self.check_string(fpath, value)
             elif key == "intro":
@@ -357,9 +381,7 @@ class Validator:
                     self.prob(self.fname, fpath, "must be a list")
                 else:
                     for i, entry in enumerate(value):
-                        self.check_source(self.join_path(fpath,
-                                                         self.seg_index(i)),
-                                          entry)
+                        self.check_source(self.join_path(fpath, self.seg_index(i)), entry)
             elif key == "works":
                 if type(value) is not list:
                     self.prob(self.fname, fpath, "must be a list")
@@ -369,8 +391,7 @@ class Validator:
                         self.prob(self.fname, fpath, "must not be empty")
                     for i, work in enumerate(value):
                         wpath = self.join_path(fpath, self.seg_index(i, work))
-                        self.validate_work(wpath, work, fname_year,
-                                           year_is_int, seen_ids)
+                        self.validate_work(wpath, work, fname_year, year_is_int, seen_ids)
 
     # --- upcoming item -----------------------------------------------------
 
@@ -379,8 +400,7 @@ class Validator:
             self.prob(self.fname, path, "must be an object")
             return
         self.note_duplicates(path, item)
-        self.check_keys(path, item, UPCOMING_ITEM_ALLOWED,
-                        UPCOMING_ITEM_REQUIRED)
+        self.check_keys(path, item, UPCOMING_ITEM_ALLOWED, UPCOMING_ITEM_REQUIRED)
         pub_value = None
         pub_is_int = False
         pd_dated = None
@@ -404,8 +424,7 @@ class Validator:
                     self.prob(self.fname, ipath, "must be a list")
                 else:
                     for i, creator in enumerate(value):
-                        cpath = self.join_path(ipath,
-                                               self.seg_index(i, creator))
+                        cpath = self.join_path(ipath, self.seg_index(i, creator))
                         self.validate_creator(cpath, creator)
             elif key == "published":
                 if type(value) is not int:
@@ -415,11 +434,13 @@ class Validator:
                     pub_is_int = True
             elif key == "pd_date":
                 pd_dated = self.check_date(ipath, value)
-                if (pd_dated is not None
-                        and pd_dated.year in self.year_file_years):
-                    self.prob(self.fname, ipath,
-                              f"{pd_dated.year} already has a list; "
-                              f"move this item into {pd_dated.year}.json")
+                if pd_dated is not None and pd_dated.year in self.year_file_years:
+                    self.prob(
+                        self.fname,
+                        ipath,
+                        f"{pd_dated.year} already has a list; "
+                        f"move this item into {pd_dated.year}.json",
+                    )
             elif key == "pd_basis":
                 self.check_string(ipath, value)
             elif key == "note":
@@ -431,17 +452,17 @@ class Validator:
                     if len(value) == 0:
                         self.prob(self.fname, ipath, "needs at least one source")
                     for i, entry in enumerate(value):
-                        self.check_source(self.join_path(ipath,
-                                                         self.seg_index(i)),
-                                          entry)
-        if (pub_is_int and pd_dated is not None
-                and "pd_basis" not in item):
+                        self.check_source(self.join_path(ipath, self.seg_index(i)), entry)
+        if pub_is_int and pd_dated is not None and "pd_basis" not in item:
             expected = f"{pub_value + 96}-01-01"
             if pd_dated.isoformat() != expected:
-                self.prob(self.fname, self.join_path(path, "pd_date"),
-                          f"pd_date {pd_dated.isoformat()} does not follow "
-                          f"published {pub_value} (expected {expected}); "
-                          f"add pd_basis to explain")
+                self.prob(
+                    self.fname,
+                    self.join_path(path, "pd_date"),
+                    f"pd_date {pd_dated.isoformat()} does not follow "
+                    f"published {pub_value} (expected {expected}); "
+                    f"add pd_basis to explain",
+                )
 
     # --- upcoming.json -----------------------------------------------------
 
@@ -475,8 +496,7 @@ class Validator:
 
 def validate(data_dir, strict=False):
     v = Validator(data_dir, strict)
-    entries = sorted(p for p in v.data_dir.iterdir()
-                     if p.is_file() and YEAR_FILE_RE.match(p.name))
+    entries = sorted(p for p in v.data_dir.iterdir() if p.is_file() and YEAR_FILE_RE.match(p.name))
     v.stats["years"] = len(entries)
     for p in entries:
         v.year_file_years.add(int(p.stem))
@@ -499,9 +519,11 @@ def validate(data_dir, strict=False):
             try:
                 obj = json.loads(text, object_pairs_hook=v._pairs_hook)
             except json.JSONDecodeError as exc:
-                v.prob("upcoming.json", "",
-                       f"invalid JSON at line {exc.lineno} "
-                       f"column {exc.colno}: {exc.msg}")
+                v.prob(
+                    "upcoming.json",
+                    "",
+                    f"invalid JSON at line {exc.lineno} column {exc.colno}: {exc.msg}",
+                )
             else:
                 v.validate_upcoming("upcoming.json", obj)
     return v.problems, v.stats
@@ -512,10 +534,10 @@ def main(argv=None):
         prog="validate.py",
         description="Validate copyright clock data files.",
     )
-    parser.add_argument("--strict", action="store_true",
-                        help="fail on any TODO string")
-    parser.add_argument("--data", default=None,
-                        help="data directory (default: data/ next to this tool)")
+    parser.add_argument("--strict", action="store_true", help="fail on any TODO string")
+    parser.add_argument(
+        "--data", default=None, help="data directory (default: data/ next to this tool)"
+    )
     args = parser.parse_args(argv)
     if args.data is not None:
         data_dir = pathlib.Path(args.data)
@@ -527,8 +549,10 @@ def main(argv=None):
         for problem in problems:
             print(problem)
         return 1
-    print(f"OK years={stats['years']} works={stats['works']} "
-          f"upcoming={stats['upcoming']} todos={stats['todos']}")
+    print(
+        f"OK years={stats['years']} works={stats['works']} "
+        f"upcoming={stats['upcoming']} todos={stats['todos']}"
+    )
     return 0
 
 
