@@ -102,3 +102,76 @@ def test_rebuild_into_marked_output_dir(tmp_path):
     assert run_build(tmp_path).returncode == 0
     assert run_build(tmp_path).returncode == 0
     assert (tmp_path / "out" / "index.html").is_file()
+
+
+def calendar_section(html: str, year: int) -> str:
+    """Return the inner text of one calendar <section class="pd-year"> by year id."""
+    marker = f'id="y{year}"'
+    for part in html.split('<section class="pd-year"'):
+        if marker in part:
+            return part
+    raise AssertionError(f"no calendar section for year {year}")
+
+
+def test_calendar_has_100_years(tmp_path):
+    result = run_build(tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
+    calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
+    assert calendar.count('class="pd-year"') == 100
+    sections = calendar.split('<section class="pd-year"')[1:]
+    assert 'id="y2027"' in sections[0]
+    assert 'id="y2126"' in sections[-1]
+
+
+def test_calendar_2027_section(tmp_path):
+    run_build(tmp_path)
+    calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
+    section = calendar_section(calendar, 2027)
+    assert "US works published in 1931" in section
+    assert "Sound recordings published in 1926" in section
+    assert "My list for 2027</a> (8 works)" in section
+
+
+def test_calendar_dated_protected_item_shows_in_its_year(tmp_path):
+    run_build(tmp_path)
+    calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
+    section = calendar_section(calendar, 2032)
+    assert "Cab Calloway&#x27;s 1931 recording (Minnie the Moocher" in section
+
+
+def test_calendar_window_starts_next_year_after_new_years_day(tmp_path):
+    result = run_build(tmp_path, now="2027-01-01T00:00:00Z")
+    assert result.returncode == 0, result.stdout + result.stderr
+    calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
+    sections = calendar.split('<section class="pd-year"')[1:]
+    assert 'id="y2027"' in sections[0]
+
+    result = run_build(tmp_path, now="2027-01-02T00:00:00Z")
+    assert result.returncode == 0, result.stdout + result.stderr
+    calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
+    sections = calendar.split('<section class="pd-year"')[1:]
+    assert 'id="y2028"' in sections[0]
+
+
+def test_calendar_shows_queued_item(tmp_path):
+    broken = tmp_path / "data"
+    shutil.copytree(DATA, broken)
+    upcoming = {
+        "schema": 1,
+        "items": [
+            {
+                "id": "q",
+                "title": "Queued Film",
+                "category": "film",
+                "published": 1942,
+                "pd_date": "2038-01-01",
+                "sources": ["https://example.org/q"],
+            }
+        ],
+    }
+    (broken / "upcoming.json").write_text(json.dumps(upcoming), encoding="utf-8")
+    result = run_build(tmp_path, data_dir=broken)
+    assert result.returncode == 0, result.stdout + result.stderr
+    calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
+    section = calendar_section(calendar, 2038)
+    assert "Queued Film (1942)" in section
