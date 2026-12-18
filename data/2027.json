@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "year": 2027,
+  "jurisdiction": "US",
+  "intro": "TODO",
+  "sources": [
+    "https://cspd.law.duke.edu/publicdomainday/2027"
+  ],
+  "works": [
+    {
+      "id": "frankenstein-1931",
+      "title": "Frankenstein",
+      "category": "film",
+      "creators": [
+        { "name": "James Whale", "role": "director" },
+        { "name": "Boris Karloff", "role": "actor" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The 1931 film"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
+      "id": "dracula-1931",
+      "title": "Dracula",
+      "category": "film",
+      "creators": [
+        { "name": "Tod Browning", "role": "director" },
+        { "name": "Bela Lugosi", "role": "actor" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The 1931 film"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "notes": [
+        "Nosferatu (1922) was an unlicensed adaptation and is already in the public domain. This 1931 film is based on the authorised stage play, not on Nosferatu."
+      ],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
+      "id": "minnie-the-moocher",
+      "title": "Minnie the Moocher",
+      "category": "song",
+      "creators": [
+        { "name": "Cab Calloway", "role": "songwriter" },
+        { "name": "Clarence Gaskill", "role": "songwriter" },
+        { "name": "Irving Mills", "role": "songwriter" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The composition: music and lyrics"],
+      "protected": [
+        {
+          "what": "Cab Calloway's 1931 recording",
+          "pd_date": "2032-01-01",
+          "basis": "17 U.S.C. 1401"
+        }
+      ],
+      "caveats": ["TODO"],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
+      "id": "as-time-goes-by",
+      "title": "As Time Goes By",
+      "category": "song",
+      "creators": [
+        { "name": "Herman Hupfeld", "role": "songwriter" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The composition: music and lyrics"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
+      "id": "the-good-earth",
+      "title": "The Good Earth",
+      "category": "book",
+      "creators": [
+        { "name": "Pearl S. Buck", "role": "author" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The 1931 book"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
+      "id": "boners",
+      "title": "Boners",
+      "category": "book",
+      "creators": [
+        { "name": "Theodor Seuss Geisel", "role": "illustrator" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The 1931 book"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "notes": ["Dr. Seuss's first book."],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
+      "id": "the-persistence-of-memory",
+      "title": "The Persistence of Memory",
+      "category": "art",
+      "creators": [
+        { "name": "Salvador Dalí", "role": "artist" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The 1931 painting"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
+      "id": "frieda-and-diego-rivera",
+      "title": "Frieda and Diego Rivera",
+      "category": "art",
+      "creators": [
+        { "name": "Frida Kahlo", "role": "artist" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The 1931 painting"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    }
+  ]
+}
