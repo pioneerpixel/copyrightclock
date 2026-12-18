@@ -1,0 +1,17 @@
+# Local working notes, task lists and research: never commit
+local/
+DEVLOG.md
+
+# Build output (Cloudflare builds it from source)
+dist/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Playwright
+test-results/
+playwright-report/
