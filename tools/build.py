@@ -33,6 +33,14 @@ YEAR_FILE_RE = re.compile(r"^(\d{4})\.json$")
 MARKER = ".dist-marker"
 HOME_HEAD_EXTRA = '<script type="module" src="js/home.js"></script>'
 
+CALENDAR_INTRO = (
+    "Dates follow US law (17 U.S.C. 302\u2013305 and 1401). "
+    "Works published from 1927 to 1963 lasted this long only if their "
+    "copyright was renewed, and many weren't, so they're free already. "
+    "Dates are January 1 at midnight UTC by convention; the law doesn't "
+    "name a time zone. This is a guide, not legal advice."
+)
+
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
@@ -79,6 +87,20 @@ def load_data(data_dir):
         data_by_year[year] = data
         intros[year] = effective_intro(data)
     return years, data_by_year, intros
+
+
+def load_upcoming(data_dir: pathlib.Path) -> list[dict]:
+    """Return the queued upcoming.json items (validated by the build first)."""
+    path = data_dir / "upcoming.json"
+    if not path.is_file():
+        return []
+    return json.loads(path.read_text(encoding="utf-8")).get("items", [])
+
+
+def calendar_start(today: str) -> int:
+    """First year of the 100-year window: today's year on January 1, else next."""
+    started = datetime.date.fromisoformat(today)
+    return started.year if (started.month, started.day) == (1, 1) else started.year + 1
 
 
 def year_links(root, years):
@@ -150,9 +172,78 @@ def year_intro(data, year, today):
     )
 
 
+def calendar_sections(
+    data_by_year: dict[int, dict],
+    upcoming_items: list[dict],
+    today: str,
+) -> str:
+    """HTML sections for the 100-year calendar, one per year in the window."""
+    start = calendar_start(today)
+
+    # Dated protected items from every curated year file, keyed by pd_date year.
+    dated: dict[int, list[tuple[str, str, str, str, str]]] = {}
+    for list_year in sorted(data_by_year):
+        for work in data_by_year[list_year].get("works", []):
+            for prot in work.get("protected", []):
+                pd = prot.get("pd_date")
+                what = prot.get("what")
+                if not (isinstance(pd, str) and isinstance(what, str) and not is_todo_string(what)):
+                    continue
+                dated.setdefault(int(pd[:4]), []).append(
+                    (
+                        pd,
+                        what,
+                        render.esc(work["title"]),
+                        str(list_year),
+                        render.esc(work["id"]),
+                    )
+                )
+
+    # Queued upcoming items, keyed by pd_date year.
+    queued: dict[int, list[dict]] = {}
+    for item in upcoming_items:
+        pd = item.get("pd_date")
+        if isinstance(pd, str):
+            queued.setdefault(int(pd[:4]), []).append(item)
+
+    sections: list[str] = []
+    for Y in range(start, start + 100):
+        items: list[str] = []
+        for date_iso, text in rules.rules_for(Y):
+            items.append(f"<li>{render.time_tag(date_iso)}: {render.esc(text)}</li>")
+        if Y in data_by_year:
+            n = len(data_by_year[Y].get("works", []))
+            items.append(f'<li class="mine"><a href="../{Y}/">My list for {Y}</a> ({n} works)</li>')
+        for pd, what, title, list_year, work_id in sorted(dated.get(Y, [])):
+            anchor = f'<a href="../{list_year}/#{work_id}">{list_year} list</a>'
+            items.append(
+                f'<li class="dated">{render.time_tag(pd)}: {render.esc(what)} '
+                f"({title}, from the {anchor})</li>"
+            )
+        for item in sorted(queued.get(Y, []), key=lambda it: (it["pd_date"], it["title"])):
+            bits = [
+                f'<li class="queued">{render.time_tag(item["pd_date"])}: ',
+                f"{render.esc(item['title'])}",
+            ]
+            if item.get("published") is not None:
+                bits.append(f" ({item['published']})")
+            note = item.get("note")
+            if isinstance(note, str) and not is_todo_string(note):
+                bits.append(f" \u2014 {render.esc(note)}")
+            bits.append(f' <a href="{render.esc(item["sources"][0])}">source</a></li>')
+            items.append("".join(bits))
+        body = "\n".join(items)
+        sections.append(
+            f'<section class="pd-year" aria-labelledby="y{Y}"><h2 id="y{Y}">{Y}</h2>'
+            f"<ul>\n{body}\n</ul></section>"
+        )
+    return "\n".join(sections)
+
+
 def build(out_dir, data_dir, today):
     template = string.Template(TEMPLATE_PATH.read_text(encoding="utf-8"))
     years, data_by_year, intros = load_data(data_dir)
+    upcoming_items = load_upcoming(data_dir)
     site_config = json.dumps(
         {"years": years, "intros": {str(year): intros[year] for year in years}}
     ).replace("</", "<\\/>")
@@ -192,6 +283,20 @@ def build(out_dir, data_dir, today):
         )
         pages[f"{year}/index.html"] = page
         pages[f"fragments/{year}.html"] = render.render_year(data, today)
+    calendar_body = calendar_sections(data_by_year, upcoming_items, today)
+    pages["calendar/index.html"] = render_page(
+        template,
+        title="The next 100 Public Domain Days",
+        description=(
+            "The next 100 Public Domain Days: which works enter the US "
+            "public domain, and when, under US term rules."
+        ),
+        root="../",
+        head_extra="",
+        header=(f'<h1>The next 100 Public Domain Days</h1><p class="intro">{CALENDAR_INTRO}</p>'),
+        main=calendar_body,
+        links=year_links("../", years),
+    )
     pages["404.html"] = render_page(
         template,
         title="Page not found",
