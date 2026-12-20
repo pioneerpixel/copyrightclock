@@ -178,7 +178,12 @@ def render_work(work: dict, today: str) -> str:
             if isinstance(what, str) and not is_todo(what):
                 free_items.append(f"{esc(what)} (since {time_tag(pd)})")
     if free_items:
-        parts.append('<h4>Free to use</h4><ul class="free">')
+        pd_date = work.get("pd_date")
+        if isinstance(pd_date, str) and today < pd_date:
+            heading = f"Free to use from {time_tag(pd_date)}"
+        else:
+            heading = "Free to use"
+        parts.append(f'<h4>{heading}</h4><ul class="free">')
         for item in free_items:
             parts.append(f"<li>{item}</li>")
         parts.append("</ul>")

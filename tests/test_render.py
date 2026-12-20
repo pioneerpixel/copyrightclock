@@ -1,14 +1,29 @@
-"""Tests for tools/render.py (loads the real data/2027.json)."""
+"""Tests for tools/render.py.
+
+Tests on the real data/2027.json check only properties that hold for any
+valid data; specific output is tested on small made-up works.
+"""
 
 from __future__ import annotations
 
 import json
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
-from render import esc, format_date, link_label, render_work, render_year
+import render
+from render import (
+    CATEGORY_LABELS,
+    CATEGORY_ORDER,
+    esc,
+    format_date,
+    link_label,
+    render_work,
+    render_year,
+)
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "2027.json"
 
@@ -31,16 +46,32 @@ def test_link_label():
     )
 
 
-def test_render_year_contains_first_work_and_creators():
-    html = render_year(DATA, "2026-12-17")
-    assert 'id="frankenstein-1931"' in html
-    assert ("Director: James Whale") in html
-    assert ("Actor: Boris Karloff") in html
+def make_work(**overrides):
+    """A minimal valid work; tests override only the fields they exercise."""
+    work = {
+        "id": "w",
+        "title": "T",
+        "category": "art",
+        "creators": [{"name": "A Writer"}],
+        "published": 1931,
+        "pd_date": "2027-01-01",
+        "hook": "A hook.",
+        "free": ["The work"],
+        "protected": [],
+        "caveats": [],
+        "notes": [],
+        "sources": ["https://example.org/source"],
+    }
+    work.update(overrides)
+    return work
 
 
-def test_render_year_contains_joins_on():
+def test_render_year_contains_every_work_and_creator():
     html = render_year(DATA, "2026-12-17")
-    assert "joins on" not in html
+    for work in DATA["works"]:
+        assert f'id="{esc(work["id"])}"' in html
+        for creator in work["creators"]:
+            assert esc(creator["name"]) in html
 
 
 def test_render_year_hides_todos():
@@ -49,16 +80,28 @@ def test_render_year_hides_todos():
 
 def test_render_year_category_order():
     html = render_year(DATA, "2026-12-17")
-    assert ">Films<" in html
-    assert ">Songs<" not in html
-    assert ">Books<" not in html
-    assert ">Art<" not in html
+    present = {w["category"] for w in DATA["works"]}
+    positions = []
+    for cat in CATEGORY_ORDER:
+        heading = f">{CATEGORY_LABELS[cat]}<"
+        if cat in present:
+            assert heading in html
+            positions.append(html.index(heading))
+        else:
+            assert heading not in html
+    assert positions == sorted(positions)
 
 
-def test_render_year_since_after_pd_date():
-    html = render_year(DATA, "2032-01-01")
-    assert "joins on" not in html
-    assert "(since" not in html
+def test_dated_protected_item_joins_then_moves_to_free():
+    work = make_work(
+        protected=[{"what": "The sequel", "pd_date": "2032-01-01", "basis": "17 U.S.C. 304"}]
+    )
+    before = render_work(work, "2026-12-17")
+    assert "joins on" in before
+    assert "(since" not in before
+    after = render_work(work, "2032-01-01")
+    assert "joins on" not in after
+    assert "The sequel (since" in after
 
 
 def test_script_title_escaped():
@@ -103,41 +146,81 @@ def test_http_source_is_plain_text_and_todo_protected_hides_block():
     assert "Still protected" not in render_work(todo_protected, "2026-12-17")
 
 
-def test_render_work_proof_block():
-    work = DATA["works"][0]
+def _tiny_png(width, height):
+    """A valid PNG of the given size (one grey channel, all zero)."""
+
+    def chunk(kind, data):
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
+    raw = b"".join(b"\x00" + b"\x00" * width for _ in range(height))
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(raw))
+        + chunk(b"IEND", b"")
+    )
+
+
+def test_render_work_proof_block(tmp_path, monkeypatch):
+    monkeypatch.setattr(render, "SRC_ROOT", tmp_path)
+    img_dir = tmp_path / "assets" / "proofs" / "w"
+    img_dir.mkdir(parents=True)
+    (img_dir / "reg.png").write_bytes(_tiny_png(12, 7))
+    (img_dir / "ren.png").write_bytes(_tiny_png(9, 4))
+    work = make_work(
+        proof={
+            "verdict": "PASS",
+            "report": "/assets/proofs/w/w.md",
+            "registration": {
+                "number": "LP1",
+                "date": "1Feb31",
+                "claimant": "Reg Claimant",
+                "volume": "Reg Volume",
+                "page": 5,
+                "text": "REG TEXT; 1Feb31; LP1.",
+                "images": ["/assets/proofs/w/reg.png"],
+            },
+            "renewal": {
+                "number": "R2",
+                "date": "3Mar58",
+                "claimant": "Ren Claimant",
+                "basis": "PWH",
+                "volume": "Ren Volume",
+                "page": 6,
+                "text": "REN TEXT; 3Mar58; R2.",
+                "images": ["/assets/proofs/w/ren.png"],
+            },
+        }
+    )
     html = render_work(work, "2026-12-17")
-    assert '<details class="proof">' in html
-    assert "<summary>Copyright proof: renewed R243591 (12Oct59)</summary>" in html
-    assert "<dt>Registration number</dt><dd>LP2631</dd>" in html
-    assert "<dt>Registration date</dt><dd>16Nov31</dd>" in html
-    assert "<dt>Registration claimant</dt><dd>Universal Pictures Corp.</dd>" in html
-    assert (
-        "<dt>Catalog of Copyright Entries</dt>"
-        "<dd>Cumulative Series, Motion Pictures 1912-1939, p. 295</dd>"
-    ) in html
-    assert "<dt>Renewal number</dt><dd>R243591</dd>" in html
-    assert "<dt>Renewal date</dt><dd>12Oct59</dd>" in html
-    assert "<dt>Renewal claimant</dt><dd>Universal Pictures Co., Inc.</dd>" in html
+    assert "<summary>Copyright proof: renewed R2 (3Mar58)</summary>" in html
+    assert "<dt>Registration number</dt><dd>LP1</dd>" in html
+    assert "<dt>Registration date</dt><dd>1Feb31</dd>" in html
+    assert "<dt>Registration claimant</dt><dd>Reg Claimant</dd>" in html
+    assert "<dt>Catalog of Copyright Entries</dt><dd>Reg Volume, p. 5</dd>" in html
+    assert "<dt>Renewal number</dt><dd>R2</dd>" in html
+    assert "<dt>Renewal date</dt><dd>3Mar58</dd>" in html
+    assert "<dt>Renewal claimant</dt><dd>Ren Claimant</dd>" in html
     assert "<dt>Renewal basis</dt><dd>PWH</dd>" in html
+    assert "<dt>Catalog of Copyright Entries</dt><dd>Ren Volume, p. 6</dd>" in html
     assert (
-        "<dt>Catalog of Copyright Entries</dt>"
-        "<dd>Third Series, Vol. 13, Parts 12-13: Motion Pictures and Filmstrips, 1959, "
-        "p. 119</dd>"
+        '<img src="/assets/proofs/w/reg.png" loading="lazy" decoding="async" '
+        'width="12" height="7" alt="REG TEXT; 1Feb31; LP1.">'
     ) in html
     assert (
-        '<img src="/assets/proofs/frankenstein-1931/'
-        'frankenstein-1931-registration.png" '
-        'loading="lazy" decoding="async" width="556" height="300" alt="'
+        '<img src="/assets/proofs/w/ren.png" loading="lazy" decoding="async" '
+        'width="9" height="4" alt="REN TEXT; 3Mar58; R2.">'
     ) in html
-    assert (
-        '<img src="/assets/proofs/frankenstein-1931/'
-        'frankenstein-1931-renewal.png" '
-        'loading="lazy" decoding="async" width="453" height="175" alt="'
-    ) in html
-    assert (
-        '<a href="/assets/proofs/frankenstein-1931/frankenstein-1931.md">Full proof report</a>'
-    ) in html
+    assert '<a href="/assets/proofs/w/w.md">Full proof report</a>' in html
     assert html.index('<details class="proof"') < html.index('<p class="sources">')
+
+
+def test_every_real_proof_renders():
+    for work in DATA["works"]:
+        if "proof" in work:
+            assert '<details class="proof">' in render_work(work, "2026-12-17"), work["id"]
 
 
 def test_render_work_without_proof_omits_details():
@@ -205,3 +288,22 @@ def test_render_work_proof_escapes_values():
     assert "&lt;script&gt;entry text&lt;/script&gt;" in html
     assert "<script>entry text</script>" not in html
     assert "<summary>Copyright proof: renewed R&amp;lt;99&amp;gt; (1Jul58)</summary>" in html
+
+
+def test_free_heading_names_date_until_pd_date():
+    work = {
+        "id": "x",
+        "title": "T",
+        "category": "art",
+        "creators": [{"name": "A Writer"}],
+        "published": 1931,
+        "pd_date": "2027-01-01",
+        "free": ["The work"],
+        "protected": [],
+        "caveats": [],
+        "sources": [],
+    }
+    before = render_work(work, "2026-12-31")
+    assert '<h4>Free to use from <time datetime="2027-01-01">January 1, 2027</time></h4>' in before
+    after = render_work(work, "2027-01-01")
+    assert "<h4>Free to use</h4>" in after

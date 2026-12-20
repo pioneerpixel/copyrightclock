@@ -41,7 +41,7 @@ renewal:
   cce_page: 119
   cce_entry: ""
   exact_text: |
-    FRANKENSTEIN, a photoplay in eight reels by Universal Pictures Corp. © 16Nov31; LP2631. Universal Pictures Co., Inc. (PWH); 120ct59; R243591.
+    FRANKENSTEIN, a photoplay in eight reels by Universal Pictures Corp. © 16Nov31; LP2631. Universal Pictures Co., Inc. (PWH); 12Oct59; R243591.
   pdf_file: "catalogofcopyrig3131213li.pdf"
   pdf_page: 119
   proof_image: "frankenstein-1931-renewal.png"

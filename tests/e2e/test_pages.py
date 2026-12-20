@@ -6,11 +6,16 @@ not depend on the real date.
 
 from __future__ import annotations
 
+import json
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 
 from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import expect
+
+DATA_2027 = Path(__file__).resolve().parents[2] / "data" / "2027.json"
+WORKS_2027 = len(json.loads(DATA_2027.read_text(encoding="utf-8"))["works"])
 
 
 def _new_page(browser, base_url, **kwargs):
@@ -24,8 +29,7 @@ def test_year_page(browser, base_url):
     try:
         page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=UTC))
         page.goto("/2027/")
-        expect(page.locator("article.work")).to_have_count(5)
-        expect(page.locator("body")).not_to_contain_text("joins on")
+        expect(page.locator("article.work")).to_have_count(WORKS_2027)
         expect(page.locator("body")).not_to_contain_text("TODO")
         expect(page.locator('a[href="../data/2027.json"]')).to_have_text("2027.json")
     finally:
@@ -120,7 +124,7 @@ def test_proofs_on_year_page(browser, base_url):
         page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=UTC))
         page.goto("/2027/")
         works = page.locator("article.work")
-        expect(works).to_have_count(5)
+        expect(works).to_have_count(WORKS_2027)
         for work in works.all():
             details = work.locator("details.proof")
             expect(details).to_have_count(1)

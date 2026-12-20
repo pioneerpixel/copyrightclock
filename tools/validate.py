@@ -415,6 +415,16 @@ class Validator:
                     self.prob(self.fname, cpath, "must be an integer")
             else:
                 self.check_string(cpath, value)
+        text = section.get("text")
+        if type(text) is str:
+            for key in ("date", "number"):
+                value = section.get(key)
+                if type(value) is str and value and value not in text:
+                    self.prob(
+                        self.fname,
+                        self.join_path(path, "text"),
+                        f"{key} {value} not found in text; check both against the scan",
+                    )
 
     def validate_proof_images(self, path, images, work_id):
         if type(images) is not list:
