@@ -158,11 +158,7 @@ a:focus {
 .proof summary {
   cursor: pointer;
   font-weight: bold;
-  list-style: none;
   padding: 0.5rem 0;
-}
-.proof summary::-webkit-details-marker {
-  display: none;
 }
 .proof dl {
   margin: 0.5rem 0 0 1.5rem;

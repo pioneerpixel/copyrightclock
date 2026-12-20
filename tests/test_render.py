@@ -107,14 +107,13 @@ def test_render_work_proof_block():
     work = DATA["works"][0]
     html = render_work(work, "2026-12-17")
     assert '<details class="proof">' in html
-    assert "<summary>Copyright proof: renewed LP2631 (16Nov31)</summary>" in html
+    assert "<summary>Copyright proof: renewed R243591 (12Oct59)</summary>" in html
     assert "<dt>Registration number</dt><dd>LP2631</dd>" in html
     assert "<dt>Registration date</dt><dd>16Nov31</dd>" in html
     assert "<dt>Registration claimant</dt><dd>Universal Pictures Corp.</dd>" in html
     assert (
         "<dt>Catalog of Copyright Entries</dt>"
-        "<dd>Catalog of Copyright Entries, Motion Pictures 1912-1939 (compiled), "
-        "p. 295</dd>"
+        "<dd>Cumulative Series, Motion Pictures 1912-1939, p. 295</dd>"
     ) in html
     assert "<dt>Renewal number</dt><dd>R243591</dd>" in html
     assert "<dt>Renewal date</dt><dd>12Oct59</dd>" in html
@@ -122,7 +121,8 @@ def test_render_work_proof_block():
     assert "<dt>Renewal basis</dt><dd>PWH</dd>" in html
     assert (
         "<dt>Catalog of Copyright Entries</dt>"
-        "<dd>Catalog of Copyright Entries, 1959 cce_1959_motion, p. 119</dd>"
+        "<dd>Third Series, Vol. 13, Parts 12-13: Motion Pictures and Filmstrips, 1959, "
+        "p. 119</dd>"
     ) in html
     assert (
         '<img src="/assets/proofs/frankenstein-1931/'
@@ -204,3 +204,4 @@ def test_render_work_proof_escapes_values():
     assert "Claimant &amp; Co." in html
     assert "&lt;script&gt;entry text&lt;/script&gt;" in html
     assert "<script>entry text</script>" not in html
+    assert "<summary>Copyright proof: renewed R&amp;lt;99&amp;gt; (1Jul58)</summary>" in html
