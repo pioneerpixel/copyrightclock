@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 BUILD = Path(__file__).resolve().parent.parent / "tools" / "build.py"
+REPO = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent.parent / "data"
 NOW = "2026-12-17T00:00:00Z"
 
@@ -157,6 +158,10 @@ def test_calendar_window_starts_next_year_after_new_years_day(tmp_path):
 def test_calendar_shows_queued_item(tmp_path):
     broken = tmp_path / "data"
     shutil.copytree(DATA, broken)
+    shutil.copytree(
+        REPO / "src" / "assets" / "proofs",
+        broken.parent / "src" / "assets" / "proofs",
+    )
     upcoming = {
         "schema": 1,
         "items": [
@@ -176,3 +181,20 @@ def test_calendar_shows_queued_item(tmp_path):
     calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
     section = calendar_section(calendar, 2038)
     assert "Queued Film (1942)" in section
+
+
+def test_proof_referenced_files_exist_in_dist(tmp_path):
+    run_build(tmp_path)
+    data = json.loads((DATA / "2027.json").read_text(encoding="utf-8"))
+    out = tmp_path / "out"
+    for work in data.get("works", []):
+        proof = work.get("proof")
+        if not isinstance(proof, dict):
+            continue
+        assert (out / proof["report"].lstrip("/")).is_file(), proof["report"]
+        for section in ("registration", "renewal"):
+            entries = proof.get(section)
+            if not isinstance(entries, dict):
+                continue
+            for image in entries.get("images", []):
+                assert (out / image.lstrip("/")).is_file(), image

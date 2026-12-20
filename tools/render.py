@@ -115,10 +115,9 @@ def render_proof(work: dict) -> str:
         parts.append(f"<dt>{esc(label)} claimant</dt><dd>{esc(entry.get('claimant', ''))}</dd>")
         if section == "renewal":
             parts.append(f"<dt>{esc(label)} basis</dt><dd>{esc(entry.get('basis', ''))}</dd>")
-        parts.append(
-            "<dt>Catalog of Copyright Entries</dt>"
-            f"<dd>{esc('Catalog of Copyright Entries, ' + str(entry.get('volume', '')) + ', p. ' + str(entry.get('page', '')))}</dd>"
-        )
+        cce_label = "Catalog of Copyright Entries"
+        cce_text = f"{cce_label}, {entry.get('volume', '')}, p. {entry.get('page', '')}"
+        parts.append(f"<dt>{cce_label}</dt><dd>{esc(cce_text)}</dd>")
         parts.append("</dl>")
         for image in entry.get("images", []):
             if type(image) is not str:
@@ -135,9 +134,7 @@ def render_proof(work: dict) -> str:
                 f"<figcaption>{esc(label)}, page {esc(entry.get('page', ''))}</figcaption>"
             )
             parts.append("</figure>")
-    parts.append(
-        f'<p><a href="{esc(proof.get("report", ""))}">Full proof report</a></p></details>'
-    )
+    parts.append(f'<p><a href="{esc(proof.get("report", ""))}">Full proof report</a></p></details>')
     return "\n".join(parts)
 
 

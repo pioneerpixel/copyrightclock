@@ -6,6 +6,7 @@ not depend on the real date.
 
 from __future__ import annotations
 
+import time
 from datetime import UTC, datetime
 
 from axe_playwright_python.sync_playwright import Axe
@@ -96,6 +97,43 @@ def test_axe_calendar(browser, base_url):
     try:
         page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=UTC))
         page.goto("/calendar/")
+        _assert_axe_clean(page)
+    finally:
+        context.close()
+
+
+def wait_for_natural_width(page, img, timeout=10.0):
+    deadline = time.monotonic() + timeout
+    width = 0
+    while time.monotonic() < deadline:
+        width = img.evaluate("el => el.naturalWidth")
+        if width > 0:
+            return
+        img.scroll_into_view_if_needed()
+        time.sleep(0.05)
+    raise AssertionError(f"proof image never loaded: naturalWidth={width}")
+
+
+def test_proofs_on_year_page(browser, base_url):
+    context, page = _new_page(browser, base_url)
+    try:
+        page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=UTC))
+        page.goto("/2027/")
+        works = page.locator("article.work")
+        expect(works).to_have_count(5)
+        for work in works.all():
+            details = work.locator("details.proof")
+            expect(details).to_have_count(1)
+            details.locator("summary").click()
+            imgs = details.locator("img")
+            expect(imgs.first).to_be_visible()
+            for img in imgs.all():
+                wait_for_natural_width(page, img)
+            link = details.locator('a:has-text("Full proof report")')
+            href = link.get_attribute("href")
+            assert href, "proof report link missing"
+            response = page.request.get(href)
+            assert response.ok, f"{href} returned {response.status}"
         _assert_axe_clean(page)
     finally:
         context.close()

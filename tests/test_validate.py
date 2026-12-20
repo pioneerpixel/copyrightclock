@@ -234,3 +234,85 @@ def test_repo_data_passes():
     result = run_validator()
     assert result.returncode == 0
     assert result.stdout.startswith("OK years=")
+
+
+PROOF = {
+    "verdict": "PASS",
+    "report": "/assets/proofs/test-work/test-work.md",
+    "registration": {
+        "number": "LP1",
+        "date": "1Feb31",
+        "claimant": "Test Claimant",
+        "volume": "Motion Pictures 1912-1939 (compiled)",
+        "page": 10,
+        "text": "TEST WORK. 1931.",
+        "images": ["/assets/proofs/test-work/test-work-registration.png"],
+    },
+    "renewal": {
+        "number": "R1",
+        "date": "1Jul58",
+        "claimant": "Test Claimant",
+        "basis": "PWH",
+        "volume": "1958 cce_1958_motion",
+        "page": 20,
+        "text": "TEST WORK renewed.",
+        "images": ["/assets/proofs/test-work/test-work-renewal.png"],
+    },
+}
+
+
+def write_proof_files(tmp_path, work_id="test-work"):
+    src = tmp_path.parent / "src" / "assets" / "proofs" / work_id
+    src.mkdir(parents=True, exist_ok=True)
+    (src / f"{work_id}.md").write_text("# proof report\n", encoding="utf-8")
+    (src / f"{work_id}-registration.png").write_bytes(b"not a png")
+    (src / f"{work_id}-renewal.png").write_bytes(b"not a png")
+
+
+def test_proof_valid_passes(tmp_path):
+    work = dict(WORK)
+    work["proof"] = json.loads(json.dumps(PROOF))
+    write_dataset(tmp_path, works=[work])
+    write_proof_files(tmp_path)
+    result = run_validator(tmp_path)
+    assert result.returncode == 0, result.stdout
+
+
+def test_proof_bad_verdict(tmp_path):
+    work = dict(WORK)
+    proof = json.loads(json.dumps(PROOF))
+    proof["verdict"] = "BOGUS"
+    work["proof"] = proof
+    write_dataset(tmp_path, works=[work])
+    write_proof_files(tmp_path)
+    assert_broken(run_validator(tmp_path), "bad verdict: BOGUS")
+
+
+def test_proof_missing_image(tmp_path):
+    work = dict(WORK)
+    proof = json.loads(json.dumps(PROOF))
+    proof["registration"]["images"] = ["/assets/proofs/test-work/does-not-exist.png"]
+    work["proof"] = proof
+    write_dataset(tmp_path, works=[work])
+    write_proof_files(tmp_path)
+    assert_broken(run_validator(tmp_path), "image not found under src")
+
+
+def test_proof_report_outside_work_id(tmp_path):
+    work = dict(WORK)
+    proof = json.loads(json.dumps(PROOF))
+    proof["report"] = "/assets/proofs/other-id/test.md"
+    work["proof"] = proof
+    write_dataset(tmp_path, works=[work])
+    write_proof_files(tmp_path)
+    assert_broken(run_validator(tmp_path), "must start with /assets/proofs/test-work/")
+
+
+def test_proof_missing_renewal_basis(tmp_path):
+    work = dict(WORK)
+    proof = json.loads(json.dumps(PROOF))
+    del proof["renewal"]["basis"]
+    work["proof"] = proof
+    write_dataset(tmp_path, works=[work])
+    write_proof_files(tmp_path)
+    assert_broken(run_validator(tmp_path), "missing field: basis")

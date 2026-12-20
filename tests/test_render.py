@@ -101,3 +101,106 @@ def test_http_source_is_plain_text_and_todo_protected_hides_block():
 
     todo_protected = dict(base, protected=[{"what": "TODO"}])
     assert "Still protected" not in render_work(todo_protected, "2026-12-17")
+
+
+def test_render_work_proof_block():
+    work = DATA["works"][0]
+    html = render_work(work, "2026-12-17")
+    assert '<details class="proof">' in html
+    assert "<summary>Copyright proof: renewed LP2631 (16Nov31)</summary>" in html
+    assert "<dt>Registration number</dt><dd>LP2631</dd>" in html
+    assert "<dt>Registration date</dt><dd>16Nov31</dd>" in html
+    assert "<dt>Registration claimant</dt><dd>Universal Pictures Corp.</dd>" in html
+    assert (
+        "<dt>Catalog of Copyright Entries</dt>"
+        "<dd>Catalog of Copyright Entries, Motion Pictures 1912-1939 (compiled), "
+        "p. 295</dd>"
+    ) in html
+    assert "<dt>Renewal number</dt><dd>R243591</dd>" in html
+    assert "<dt>Renewal date</dt><dd>12Oct59</dd>" in html
+    assert "<dt>Renewal claimant</dt><dd>Universal Pictures Co., Inc.</dd>" in html
+    assert "<dt>Renewal basis</dt><dd>PWH</dd>" in html
+    assert (
+        "<dt>Catalog of Copyright Entries</dt>"
+        "<dd>Catalog of Copyright Entries, 1959 cce_1959_motion, p. 119</dd>"
+    ) in html
+    assert (
+        '<img src="/assets/proofs/frankenstein-1931/'
+        'frankenstein-1931-registration.png" '
+        'loading="lazy" decoding="async" width="556" height="300" alt="'
+    ) in html
+    assert (
+        '<img src="/assets/proofs/frankenstein-1931/'
+        'frankenstein-1931-renewal.png" '
+        'loading="lazy" decoding="async" width="453" height="175" alt="'
+    ) in html
+    assert (
+        '<a href="/assets/proofs/frankenstein-1931/frankenstein-1931.md">Full proof report</a>'
+    ) in html
+    assert html.index('<details class="proof"') < html.index('<p class="sources">')
+
+
+def test_render_work_without_proof_omits_details():
+    work = {
+        "id": "no-proof",
+        "title": "No Proof",
+        "category": "art",
+        "creators": [{"name": "A Writer"}],
+        "published": 1931,
+        "pd_date": "2027-01-01",
+        "hook": "A hook.",
+        "free": ["The work"],
+        "protected": [],
+        "caveats": [],
+        "notes": [],
+        "sources": ["https://example.org/source"],
+    }
+    html = render_work(work, "2026-12-17")
+    assert '<details class="proof"' not in html
+    assert "Full proof report" not in html
+
+
+def test_render_work_proof_escapes_values():
+    work = {
+        "id": "esc-proof",
+        "title": "Esc",
+        "category": "art",
+        "creators": [{"name": "A Writer"}],
+        "published": 1931,
+        "pd_date": "2027-01-01",
+        "hook": "A hook.",
+        "free": ["The work"],
+        "protected": [],
+        "caveats": [],
+        "notes": [],
+        "sources": ["https://example.org/source"],
+        "proof": {
+            "verdict": "PASS",
+            "report": "/assets/proofs/esc-proof/esc-proof.md",
+            "registration": {
+                "number": '<script>alert("x")</script>',
+                "date": "1Feb31",
+                "claimant": "Claimant & Co.",
+                "volume": "Vol, 1",
+                "page": 3,
+                "text": "<script>entry text</script>",
+                "images": ["/assets/proofs/esc-proof/esc-proof-registration.png"],
+            },
+            "renewal": {
+                "number": "R&lt;99&gt;",
+                "date": "1Jul58",
+                "claimant": "Claimant",
+                "basis": "PWH",
+                "volume": "Vol 2",
+                "page": 4,
+                "text": "renewal text",
+                "images": ["/assets/proofs/esc-proof/esc-proof-renewal.png"],
+            },
+        },
+    }
+    html = render_work(work, "2026-12-17")
+    assert "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;" in html
+    assert "<script>" not in html
+    assert "Claimant &amp; Co." in html
+    assert "&lt;script&gt;entry text&lt;/script&gt;" in html
+    assert "<script>entry text</script>" not in html
