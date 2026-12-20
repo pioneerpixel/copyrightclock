@@ -73,6 +73,36 @@
       "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
     },
     {
+      "id": "the-public-enemy-1931",
+      "title": "The Public Enemy",
+      "category": "film",
+      "creators": [
+        { "name": "William A. Wellman", "role": "director" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The 1931 film"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
+      "id": "monkey-business-1931",
+      "title": "Monkey Business",
+      "category": "film",
+      "creators": [
+        { "name": "Norman Z. McLeod", "role": "director" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The 1931 film"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
       "id": "minnie-the-moocher",
       "title": "Minnie the Moocher",
       "category": "song",
