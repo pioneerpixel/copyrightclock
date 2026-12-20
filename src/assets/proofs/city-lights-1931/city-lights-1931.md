@@ -33,7 +33,7 @@ renewal_window:
 renewal:
   found: True
   renewal_number: "R217556"
-  date: "13Feb58"
+  date: "1Jul58"
   claimant: "Charles Chaplin"
   basis: "A"
   cce_volume: "1958 cce_1958_motion"
@@ -47,7 +47,7 @@ renewal:
   proof_image: "city-lights-1931-renewal.png"
 
 verdict: "PASS"
-verdict_reason: "Renewal R217556 on 13Feb58 within window 01 Feb 1958 to 01 Feb 1959"
+verdict_reason: "Renewal R217556 on 1Jul58 within window 01 Feb 1958 to 01 Feb 1959"
 
 notice: "not checked from CCE"
 
