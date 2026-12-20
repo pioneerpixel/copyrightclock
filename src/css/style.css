@@ -149,3 +149,46 @@ a:focus {
   font-size: 0.875rem;
   color: var(--color-muted);
 }
+
+.proof {
+  border: 1px solid var(--color-border);
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.proof summary {
+  cursor: pointer;
+  font-weight: bold;
+  list-style: none;
+  padding: 0.5rem 0;
+}
+.proof summary::-webkit-details-marker {
+  display: none;
+}
+.proof dl {
+  margin: 0.5rem 0 0 1.5rem;
+  padding: 0;
+}
+.proof dt {
+  font-weight: bold;
+  margin: 0.5rem 0 0.25rem;
+}
+.proof dd {
+  margin: 0 0 0.75rem 1.5rem;
+}
+.proof figure {
+  margin: 0.5rem 0;
+  padding: 0;
+}
+.proof img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.proof figcaption {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  margin: 0.25rem 0 0;
+}
+.proof p {
+  margin: 0.5rem 0 0;
+}
