@@ -354,6 +354,9 @@ It checks:
 - `id`s are well-formed and unique.
 - `upcoming.json`: the same field rules, and no item for a year that already
   has a curated file.
+- Proofs: the report and images exist under `src/assets/proofs/<id>/`, and
+  each section's `date` and `number` appear in its transcribed `text`, so a
+  mistyped date or an OCR slip fails the build instead of reaching the page.
 - TODOs are counted. With `--strict`, each one is a problem.
 
 Output: `OK years=1 works=8 upcoming=0 todos=24` (exit 0), or
@@ -367,7 +370,7 @@ Output: `OK years=1 works=8 upcoming=0 todos=24` (exit 0), or
 |---|---|
 | `test_validate.py` | Every validator check fails on a mini dataset broken one way at a time, and the real data passes. |
 | `test_rules.py` | The calendar rules at every boundary: 2027, 2047/2048, 2049, 2058, 2067, 2073/2074, 2126. |
-| `test_render.py` | Escaping, TODOs hidden, category order, "joins on" vs "since", https-only links. |
+| `test_render.py` | Escaping, TODOs hidden, category order, "joins on" vs "since", https-only links. Specific output is checked on made-up works; the real data is checked only for properties any valid data has, so adding or editing works never means editing tests. |
 | `test_build.py` | `dist/` has every expected file; the calendar has 100 years; a broken data file makes the build exit 1. |
 | `e2e/test_clock.py` | `clock.js` functions run in the browser under several time zones. |
 | `e2e/test_home.py` | Uses `page.clock`: the countdown; the flip at 23:59:59Z; UTC being independent of the visitor's zone; `?tz=local` in Pacific/Auckland and America/Los_Angeles; the January 2 state; Previous years; no-JS. |
@@ -395,6 +398,8 @@ Dev dependencies (all in `requirements-dev.txt`, pinned):
   with the date in a `<time>` element.
 - From that date on, the build moves the item to **Free to use**, as "… (since
   January 1, 2032)". The daily rebuild means nobody has to edit old years.
+- Before a work's `pd_date`, its heading reads "Free to use from January 1,
+  2027"; from that date on, just "Free to use".
 - **Previous years:** a section on the home page, described in §5.3.
 - **Year pages** at `/2027/`: "Public Domain Day 2027". The intro says the
   works "enter" the public domain before the date and "entered" after it.

@@ -41,7 +41,7 @@ renewal:
   cce_page: 145
   cce_entry: ""
   exact_text: |
-    DRACULA, a photoplay in nine reels by Universal Pictures Corp. © 2Feb3l1; LP1947. Universal Pictures Co., Inc. (PWH); Z0Dec58; R227698.
+    DRACULA, a photoplay in nine reels by Universal Pictures Corp. © 2Feb31; LP1947. Universal Pictures Co., Inc. (PWH); 30Dec58; R227698.
   pdf_file: "catalogofcopyrig3121213li.pdf"
   pdf_page: 145
   proof_image: "dracula-1931-renewal.png"

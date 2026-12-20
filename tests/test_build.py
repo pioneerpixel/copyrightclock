@@ -12,6 +12,12 @@ BUILD = Path(__file__).resolve().parent.parent / "tools" / "build.py"
 REPO = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent.parent / "data"
 NOW = "2026-12-17T00:00:00Z"
+YEARS = sorted(int(p.stem) for p in DATA.glob("[0-9][0-9][0-9][0-9].json"))
+
+
+def work_count(year):
+    return len(json.loads((DATA / f"{year}.json").read_text(encoding="utf-8"))["works"])
+
 
 EXPECTED_FILES = [
     "index.html",
@@ -45,7 +51,7 @@ def run_build(tmp_path, now=NOW, data_dir=None, extra=None):
 def test_build_writes_all_expected_files(tmp_path):
     result = run_build(tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert result.stdout.startswith(f"BUILT {tmp_path / 'out'} years=1")
+    assert result.stdout.startswith(f"BUILT {tmp_path / 'out'} years={len(YEARS)}")
     for name in EXPECTED_FILES:
         assert (tmp_path / "out" / name).is_file(), name
 
@@ -54,7 +60,7 @@ def test_2027_page_works(tmp_path):
     run_build(tmp_path)
     page = (tmp_path / "out" / "2027" / "index.html").read_text(encoding="utf-8")
     assert "enter the public domain" in page
-    assert page.count('<article class="work"') == 5
+    assert page.count('<article class="work"') == work_count(2027)
 
 
 def test_entered_tense_after_pd_day(tmp_path):
@@ -67,7 +73,7 @@ def test_site_config(tmp_path):
     run_build(tmp_path)
     page = (tmp_path / "out" / "index.html").read_text(encoding="utf-8")
     assert 'id="site-config"' in page
-    assert '"years": [2027]' in page
+    assert f'"years": {json.dumps(YEARS)}' in page
 
 
 def test_no_todo_in_any_html(tmp_path):
@@ -130,7 +136,7 @@ def test_calendar_2027_section(tmp_path):
     section = calendar_section(calendar, 2027)
     assert "US works published in 1931" in section
     assert "Sound recordings published in 1926" in section
-    assert "My list for 2027</a> (5 works)" in section
+    assert f"My list for 2027</a> ({work_count(2027)} works)" in section
 
 
 def test_calendar_dated_protected_item_shows_in_its_year(tmp_path):

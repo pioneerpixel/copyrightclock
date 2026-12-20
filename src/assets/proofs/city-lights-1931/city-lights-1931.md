@@ -41,7 +41,7 @@ renewal:
   cce_page: 144
   cce_entry: ""
   exact_text: |
-    CITY LIGHTS, a photoplay in nine reels by Charles Chaplin. © 1Feb31; L2034. Charles Chaplin (A); 13Feb58; R217556.
+    CITY LIGHTS, a photoplay in nine reels by Charles Chaplin. © 1Feb31; L2034. Charles Chaplin (A); 1Jul58; R217556.
   pdf_file: "catalogofcopyrig3121213li.pdf"
   pdf_page: 144
   proof_image: "city-lights-1931-renewal.png"

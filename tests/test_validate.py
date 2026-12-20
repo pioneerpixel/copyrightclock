@@ -245,7 +245,7 @@ PROOF = {
         "claimant": "Test Claimant",
         "volume": "Cumulative Series, Motion Pictures 1912-1939",
         "page": 10,
-        "text": "TEST WORK. 1931.",
+        "text": "TEST WORK. 1931. \u00a9 Test Claimant; 1Feb31; LP1.",
         "images": ["/assets/proofs/test-work/test-work-registration.png"],
     },
     "renewal": {
@@ -255,7 +255,7 @@ PROOF = {
         "basis": "PWH",
         "volume": "Third Series, Vol. 12, Parts 12-13: Motion Pictures and Filmstrips, 1958",
         "page": 20,
-        "text": "TEST WORK renewed.",
+        "text": "TEST WORK. \u00a9 1Feb31; LP1. Test Claimant (PWH); 1Jul58; R1.",
         "images": ["/assets/proofs/test-work/test-work-renewal.png"],
     },
 }
@@ -316,3 +316,23 @@ def test_proof_missing_renewal_basis(tmp_path):
     write_dataset(tmp_path, works=[work])
     write_proof_files(tmp_path)
     assert_broken(run_validator(tmp_path), "missing field: basis")
+
+
+def test_proof_date_must_match_text(tmp_path):
+    work = dict(WORK)
+    proof = json.loads(json.dumps(PROOF))
+    proof["renewal"]["date"] = "13Feb58"
+    work["proof"] = proof
+    write_dataset(tmp_path, works=[work])
+    write_proof_files(tmp_path)
+    assert_broken(run_validator(tmp_path), "date 13Feb58 not found in text")
+
+
+def test_proof_number_must_match_text(tmp_path):
+    work = dict(WORK)
+    proof = json.loads(json.dumps(PROOF))
+    proof["registration"]["number"] = "LP9"
+    work["proof"] = proof
+    write_dataset(tmp_path, works=[work])
+    write_proof_files(tmp_path)
+    assert_broken(run_validator(tmp_path), "number LP9 not found in text")
