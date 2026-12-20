@@ -55,6 +55,7 @@ WORK_ALLOWED = {
     "protected",
     "caveats",
     "notes",
+    "proof",
     "sources",
 }
 
@@ -79,6 +80,23 @@ UPCOMING_ITEM_ALLOWED = {
     "note",
     "sources",
 }
+
+PROOF_REQUIRED = ("verdict", "report", "registration", "renewal")
+PROOF_ALLOWED = {"verdict", "report", "registration", "renewal"}
+PROOF_VERDICTS = ("PASS", "PENDING", "NOT RENEWED")
+
+PROOF_SECTION_REQUIRED = ("number", "date", "claimant", "volume", "page", "text", "images")
+PROOF_SECTION_ALLOWED = {
+    "number",
+    "date",
+    "claimant",
+    "volume",
+    "page",
+    "text",
+    "images",
+}
+RENEWAL_REQUIRED = (*PROOF_SECTION_REQUIRED, "basis")
+RENEWAL_ALLOWED = set(PROOF_SECTION_ALLOWED) | {"basis"}
 
 
 class Validator:
@@ -252,6 +270,7 @@ class Validator:
         self.check_keys(path, work, WORK_ALLOWED, WORK_REQUIRED)
         year_date = datetime.date(ref_year, 1, 1) if year_is_int else None
         expected_pd = f"{ref_year}-01-01" if year_is_int else None
+        work_id = work.get("id") if isinstance(work.get("id"), str) else None
         for key, value in work.items():
             if key not in WORK_ALLOWED:
                 continue
@@ -342,6 +361,73 @@ class Validator:
                         self.prob(self.fname, wpath, "needs at least one source")
                     for i, entry in enumerate(value):
                         self.check_source(self.join_path(wpath, self.seg_index(i)), entry)
+            elif key == "proof":
+                self.validate_proof(wpath, value, work_id)
+
+    def validate_proof(self, path, proof, work_id):
+        if type(proof) is not dict:
+            self.prob(self.fname, path, "must be an object")
+            return
+        self.note_duplicates(path, proof)
+        self.check_keys(path, proof, PROOF_ALLOWED, PROOF_REQUIRED)
+        for key, value in proof.items():
+            if key not in PROOF_ALLOWED:
+                continue
+            cpath = self.join_path(path, key)
+            if key == "verdict":
+                if type(value) is not str or value not in PROOF_VERDICTS:
+                    self.prob(self.fname, cpath, f"bad verdict: {value}")
+            elif key == "report":
+                self.validate_proof_path(cpath, value, work_id, "report")
+            elif key in ("registration", "renewal"):
+                self.validate_proof_section(cpath, value, key == "renewal", work_id)
+
+    def validate_proof_path(self, path, value, work_id, what):
+        if type(value) is not str or value == "":
+            self.prob(self.fname, path, "must be a non-empty string")
+            return
+        if work_id is None:
+            return
+        prefix = f"/assets/proofs/{work_id}/"
+        if not value.startswith(prefix):
+            self.prob(self.fname, path, f"must start with {prefix}")
+            return
+        fs_path = self.data_dir.parent / "src" / value.lstrip("/")
+        if not fs_path.is_file():
+            self.prob(self.fname, path, f"{what} not found under src: {value.lstrip('/')}")
+
+    def validate_proof_section(self, path, section, is_renewal, work_id):
+        if type(section) is not dict:
+            self.prob(self.fname, path, "must be an object")
+            return
+        self.note_duplicates(path, section)
+        required = RENEWAL_REQUIRED if is_renewal else PROOF_SECTION_REQUIRED
+        allowed = RENEWAL_ALLOWED if is_renewal else PROOF_SECTION_ALLOWED
+        self.check_keys(path, section, allowed, required)
+        for key, value in section.items():
+            if key not in allowed:
+                continue
+            cpath = self.join_path(path, key)
+            if key == "images":
+                self.validate_proof_images(cpath, value, work_id)
+            elif key == "page":
+                if type(value) is not int or isinstance(value, bool):
+                    self.prob(self.fname, cpath, "must be an integer")
+            else:
+                self.check_string(cpath, value)
+
+    def validate_proof_images(self, path, images, work_id):
+        if type(images) is not list:
+            self.prob(self.fname, path, "must be a list")
+            return
+        if len(images) == 0:
+            self.prob(self.fname, path, "must not be empty")
+        for i, image in enumerate(images):
+            epath = self.join_path(path, self.seg_index(i))
+            if type(image) is not str:
+                self.prob(self.fname, epath, "must be a string")
+                continue
+            self.validate_proof_path(epath, image, work_id, "image")
 
     # --- year file ---------------------------------------------------------
 
