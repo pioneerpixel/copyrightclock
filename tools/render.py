@@ -93,10 +93,10 @@ def render_proof(work: dict) -> str:
         return ""
     verdict = proof.get("verdict")
     if verdict == "PASS":
-        reg = proof.get("registration")
-        number = reg.get("number", "") if type(reg) is dict else ""
-        date = reg.get("date", "") if type(reg) is dict else ""
-        summary = f"Copyright proof: renewed {esc(number)} ({esc(date)})"
+        ren = proof.get("renewal")
+        number = ren.get("number", "") if type(ren) is dict else ""
+        date = ren.get("date", "") if type(ren) is dict else ""
+        summary = f"Copyright proof: renewed {number} ({date})"
     elif verdict == "PENDING":
         summary = "Copyright proof: pending"
     elif verdict == "NOT RENEWED":
@@ -115,9 +115,8 @@ def render_proof(work: dict) -> str:
         parts.append(f"<dt>{esc(label)} claimant</dt><dd>{esc(entry.get('claimant', ''))}</dd>")
         if section == "renewal":
             parts.append(f"<dt>{esc(label)} basis</dt><dd>{esc(entry.get('basis', ''))}</dd>")
-        cce_label = "Catalog of Copyright Entries"
-        cce_text = f"{cce_label}, {entry.get('volume', '')}, p. {entry.get('page', '')}"
-        parts.append(f"<dt>{cce_label}</dt><dd>{esc(cce_text)}</dd>")
+        cce_text = f"{entry.get('volume', '')}, p. {entry.get('page', '')}"
+        parts.append(f"<dt>Catalog of Copyright Entries</dt><dd>{esc(cce_text)}</dd>")
         parts.append("</dl>")
         for image in entry.get("images", []):
             if type(image) is not str:
