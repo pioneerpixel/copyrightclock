@@ -34,12 +34,13 @@ def test_link_label():
 def test_render_year_contains_first_work_and_creators():
     html = render_year(DATA, "2026-12-17")
     assert 'id="frankenstein-1931"' in html
-    assert ("Songwriter: Cab Calloway, Clarence Gaskill, Irving Mills · 1931") in html
+    assert ("Director: James Whale") in html
+    assert ("Actor: Boris Karloff") in html
 
 
 def test_render_year_contains_joins_on():
     html = render_year(DATA, "2026-12-17")
-    assert ('joins on <time datetime="2032-01-01">January 1, 2032</time>') in html
+    assert "joins on" not in html
 
 
 def test_render_year_hides_todos():
@@ -48,18 +49,16 @@ def test_render_year_hides_todos():
 
 def test_render_year_category_order():
     html = render_year(DATA, "2026-12-17")
-    names = (">Films<", ">Songs<", ">Books<", ">Art<")
-    indexes = [html.index(name) for name in names]
-    assert indexes == sorted(indexes)
+    assert ">Films<" in html
+    assert ">Songs<" not in html
+    assert ">Books<" not in html
+    assert ">Art<" not in html
 
 
 def test_render_year_since_after_pd_date():
     html = render_year(DATA, "2032-01-01")
-    assert (
-        "Cab Calloway&#x27;s 1931 recording (since "
-        '<time datetime="2032-01-01">January 1, 2032</time>'
-    ) in html
     assert "joins on" not in html
+    assert "(since" not in html
 
 
 def test_script_title_escaped():

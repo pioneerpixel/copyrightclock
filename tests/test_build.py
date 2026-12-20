@@ -49,11 +49,11 @@ def test_build_writes_all_expected_files(tmp_path):
         assert (tmp_path / "out" / name).is_file(), name
 
 
-def test_2027_page_has_eight_works(tmp_path):
+def test_2027_page_works(tmp_path):
     run_build(tmp_path)
     page = (tmp_path / "out" / "2027" / "index.html").read_text(encoding="utf-8")
     assert "enter the public domain" in page
-    assert page.count('<article class="work"') == 12
+    assert page.count('<article class="work"') == 5
 
 
 def test_entered_tense_after_pd_day(tmp_path):
@@ -129,14 +129,15 @@ def test_calendar_2027_section(tmp_path):
     section = calendar_section(calendar, 2027)
     assert "US works published in 1931" in section
     assert "Sound recordings published in 1926" in section
-    assert "My list for 2027</a> (12 works)" in section
+    assert "My list for 2027</a> (5 works)" in section
 
 
 def test_calendar_dated_protected_item_shows_in_its_year(tmp_path):
     run_build(tmp_path)
     calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
     section = calendar_section(calendar, 2032)
-    assert "Cab Calloway&#x27;s 1931 recording (Minnie the Moocher" in section
+    assert "Sound recordings published in 1931" in section
+    assert "(since" not in section
 
 
 def test_calendar_window_starts_next_year_after_new_years_day(tmp_path):

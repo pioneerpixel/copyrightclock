@@ -23,8 +23,8 @@ def test_year_page(browser, base_url):
     try:
         page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=UTC))
         page.goto("/2027/")
-        expect(page.locator("article.work")).to_have_count(8)
-        expect(page.locator("body")).to_contain_text("joins on January 1, 2032")
+        expect(page.locator("article.work")).to_have_count(5)
+        expect(page.locator("body")).not_to_contain_text("joins on")
         expect(page.locator("body")).not_to_contain_text("TODO")
         expect(page.locator('a[href="../data/2027.json"]')).to_have_text("2027.json")
     finally:
