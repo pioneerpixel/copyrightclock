@@ -19,7 +19,7 @@ original_registration:
   cce_page: 900
   cce_entry: ""
   exact_text: |
-    As time goes by; words and music by corner, with a Herman Hupfeld; with ukulele arr. © July 28, 1931; 2 c. July 29; E pub. by Max 2 c« June 24416; Harms, inc., New York. 16558 16548 As you like it; music to Shakespeare’s Raymond; pf. plays, ed. and arr. by H. H. Fellowes 6: B and Stuart Wilson, both of Great & com- Britain; med. voice, with pf. ace. and violin and cello pts. © June 18, 16549 1981; 1 ec. July 9; E for. 19407; Ox- words ford univ. press, London. 16559 arr. © July 25, At dark when twinkling stars are peeping thru the clouds; shimmy song, lyrics and music by Nan Ray 16550 [pseud. of A. van Leeuwen] ©1ce. July 10, 1981; E unp. 42005; Ary and music van Leeuwen, Cincinnati. 16560 At sunset; melody by M. V. Kurke. Remick ©1e. July 21, 1931; EB unp. 42544; 16551 Miriam V. Kurke, Brooklyn. 16561 892
+    As time goes by; words and music by Herman Hupfeld; with ukulele arr. © July 28, 1931; 2 c. July 29; E pub. 24416; Harms, inc., New York. 16558 As you like it; music to Shakespeare’s plays, ed. and arr. by H. H. Fellowes and Stuart Wilson, both of Great Britain; med. voice, with pf. ace. and violin and cello pts. © June 18, 1981; 1 ec. July 9; E for. 19407; Ox- ford univ. press, London. 16559 At dark when twinkling stars are peeping thru the clouds; shimmy song, lyrics and music by Nan Ray [pseud. of A. van Leeuwen] ©1ce. July 10, 1981; E unp. 42005; Ary van Leeuwen, Cincinnati. 16560 At sunset; melody by M. V. Kurke. ©1e. July 21, 1931; EB unp. 42544; Miriam V. Kurke, Brooklyn. 16561
   pdf_file: "catalogofcopyrig263libr.pdf"
   pdf_page: 900
   proof_image: ""
