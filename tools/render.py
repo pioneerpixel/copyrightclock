@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import html
+import pathlib
+import struct
 from datetime import date
 from urllib.parse import urlparse
 
@@ -14,6 +16,9 @@ CATEGORY_LABELS = {
     "art": "Art",
     "other": "Other",
 }
+
+SRC_ROOT = pathlib.Path(__file__).resolve().parent.parent / "src"
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 _MONTHS = (
     "January",
@@ -56,6 +61,84 @@ def link_label(url: str) -> str:
     """Netloc plus path, without a trailing slash."""
     parts = urlparse(url)
     return (parts.netloc + parts.path).rstrip("/")
+
+
+def png_size(url_path: str) -> tuple[int, int] | None:
+    """Read a PNG's real pixel size from its IHDR chunk, standard library only."""
+    fs_path = SRC_ROOT / url_path.lstrip("/")
+    try:
+        with open(fs_path, "rb") as fh:
+            if fh.read(8) != PNG_SIGNATURE:
+                return None
+            while True:
+                length_bytes = fh.read(4)
+                if len(length_bytes) < 4:
+                    return None
+                length = struct.unpack(">I", length_bytes)[0]
+                ctype = fh.read(4)
+                if ctype == b"IHDR":
+                    dims = fh.read(8)
+                    if len(dims) < 8:
+                        return None
+                    return struct.unpack(">II", dims)
+                fh.seek(length + 4, 1)
+    except OSError:
+        return None
+
+
+def render_proof(work: dict) -> str:
+    """Render one work's proof as a collapsible <details>, or '' when absent."""
+    proof = work.get("proof")
+    if type(proof) is not dict:
+        return ""
+    verdict = proof.get("verdict")
+    if verdict == "PASS":
+        reg = proof.get("registration")
+        number = reg.get("number", "") if type(reg) is dict else ""
+        date = reg.get("date", "") if type(reg) is dict else ""
+        summary = f"Copyright proof: renewed {esc(number)} ({esc(date)})"
+    elif verdict == "PENDING":
+        summary = "Copyright proof: pending"
+    elif verdict == "NOT RENEWED":
+        summary = "Copyright proof: not renewed"
+    else:
+        return ""
+    parts = [f'<details class="proof"><summary>{esc(summary)}</summary>']
+    for section in ("registration", "renewal"):
+        entry = proof.get(section)
+        if type(entry) is not dict:
+            continue
+        label = section.capitalize()
+        parts.append("<dl>")
+        parts.append(f"<dt>{esc(label)} number</dt><dd>{esc(entry.get('number', ''))}</dd>")
+        parts.append(f"<dt>{esc(label)} date</dt><dd>{esc(entry.get('date', ''))}</dd>")
+        parts.append(f"<dt>{esc(label)} claimant</dt><dd>{esc(entry.get('claimant', ''))}</dd>")
+        if section == "renewal":
+            parts.append(f"<dt>{esc(label)} basis</dt><dd>{esc(entry.get('basis', ''))}</dd>")
+        parts.append(
+            "<dt>Catalog of Copyright Entries</dt>"
+            f"<dd>{esc('Catalog of Copyright Entries, ' + str(entry.get('volume', '')) + ', p. ' + str(entry.get('page', '')))}</dd>"
+        )
+        parts.append("</dl>")
+        for image in entry.get("images", []):
+            if type(image) is not str:
+                continue
+            size = png_size(image)
+            width = f' width="{size[0]}"' if size else ""
+            height = f' height="{size[1]}"' if size else ""
+            parts.append("<figure>")
+            parts.append(
+                f'<img src="{esc(image)}" loading="lazy" decoding="async"{width}{height} '
+                f'alt="{esc(entry.get("text", ""))}">'
+            )
+            parts.append(
+                f"<figcaption>{esc(label)}, page {esc(entry.get('page', ''))}</figcaption>"
+            )
+            parts.append("</figure>")
+    parts.append(
+        f'<p><a href="{esc(proof.get("report", ""))}">Full proof report</a></p></details>'
+    )
+    return "\n".join(parts)
 
 
 def _creator_groups(creators: list[dict]) -> list[str]:
@@ -137,6 +220,10 @@ def render_work(work: dict, today: str) -> str:
     for note in work.get("notes", []):
         if isinstance(note, str) and not is_todo(note):
             parts.append(f'<p class="note">{esc(note)}</p>')
+
+    proof = render_proof(work)
+    if proof:
+        parts.append(proof)
 
     src_items: list[str] = []
     for s in work.get("sources", []):
