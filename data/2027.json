@@ -43,6 +43,36 @@
       "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
     },
     {
+      "id": "dr-jekyll-and-mr-hyde-1931",
+      "title": "Dr. Jekyll and Mr. Hyde",
+      "category": "film",
+      "creators": [
+        { "name": "Rouben Mamoulian", "role": "director" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The 1931 film"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
+      "id": "city-lights-1931",
+      "title": "City Lights",
+      "category": "film",
+      "creators": [
+        { "name": "Charlie Chaplin", "role": "director" }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": ["The 1931 film"],
+      "protected": [{ "what": "TODO" }],
+      "caveats": ["TODO"],
+      "sources": ["https://cspd.law.duke.edu/publicdomainday/2027"]
+    },
+    {
       "id": "minnie-the-moocher",
       "title": "Minnie the Moocher",
       "category": "song",
