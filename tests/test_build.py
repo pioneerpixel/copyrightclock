@@ -92,7 +92,7 @@ def test_broken_data_fails_build(tmp_path):
     work_file.write_text(json.dumps(data), encoding="utf-8")
     result = run_build(tmp_path, data_dir=broken)
     assert result.returncode == 1
-    assert "FAIL problems=1" in result.stdout
+    assert result.stdout.startswith("FAIL problems=1\n")
     assert "missing field: title" in result.stdout
 
 

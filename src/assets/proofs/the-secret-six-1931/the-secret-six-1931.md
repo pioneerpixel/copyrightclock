@@ -41,7 +41,7 @@ renewal:
   cce_page: 70
   cce_entry: ""
   exact_text: |
-    THE SECRET SIX, a photoplay in nine reels by Metro-Goldwyn-Mayer Distributing Corp. © 22Apr31; LP2160. Loew's, Inc. (PWH); 23Apr58; R213542.
+    THE SECRET SIX, a photoplay in nine reels by Metro-Goldwyn-Mayer Distributing Corp. © 22Apr31; L2160. Loew's, Inc. (PWH); 23Apr58; R213542.
   pdf_file: "catalogofcopyrig3121213li.pdf"
   pdf_page: 70
   proof_image: "the-secret-six-1931-renewal.png"
@@ -64,6 +64,6 @@ searched_volumes:
     - "1958 cce_1958_motion"
 
 ---
-OCR note: the renewal scan's text layer renders the registration number as "12160"; the CCE entry gives LP2160, which is recorded here.
+OCR note: the renewal scan's text layer renders the registration number as "12160". The printed entry reads "L2160", the renewal volumes' short form of registration LP2160.
 
 *Source: Catalog of Copyright Entries scans, Internet Archive.*
