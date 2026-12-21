@@ -85,6 +85,7 @@ def test_no_todo_in_any_html(tmp_path):
 def test_broken_data_fails_build(tmp_path):
     broken = tmp_path / "data"
     shutil.copytree(DATA, broken)
+    shutil.copytree(REPO / "src" / "assets" / "proofs", broken.parent / "src" / "assets" / "proofs")
     work_file = broken / "2027.json"
     data = json.loads(work_file.read_text(encoding="utf-8"))
     del data["works"][0]["title"]

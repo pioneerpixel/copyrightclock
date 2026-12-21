@@ -293,6 +293,69 @@
       "sources": [
         "https://cspd.law.duke.edu/publicdomainday/2027"
       ]
+    },
+    {
+      "id": "the-secret-six-1931",
+      "title": "The Secret Six",
+      "category": "film",
+      "creators": [
+        {
+          "name": "George Hill",
+          "role": "director"
+        },
+        {
+          "name": "Wallace Beery",
+          "role": "actor"
+        },
+        {
+          "name": "Clark Gable",
+          "role": "actor"
+        }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": [
+        "The 1931 film"
+      ],
+      "protected": [
+        {
+          "what": "TODO"
+        }
+      ],
+      "caveats": [
+        "TODO"
+      ],
+      "proof": {
+        "verdict": "PASS",
+        "registration": {
+          "number": "LP2160",
+          "date": "22Apr31",
+          "claimant": "Metro Goldwyn Mayer Distributing Corp.",
+          "volume": "Cumulative Series, Motion Pictures 1912-1939",
+          "page": 767,
+          "text": "THE SECRET SIX. A George Hill-Cosmopolitan Production. 1931. 9 reels, sd., b&w. Credits: Director, George Hill; story and dialogue, Frances Marion; film editor, Blanche Sewell. © Metro Goldwyn Mayer Distributing Corp.; 22Apr31; LP2160.",
+          "images": [
+            "/assets/proofs/the-secret-six-1931/the-secret-six-1931-registration.png"
+          ]
+        },
+        "renewal": {
+          "number": "R213542",
+          "date": "23Apr58",
+          "claimant": "Loew's, Inc.",
+          "basis": "PWH",
+          "volume": "Third Series, Vol. 12, Parts 12-13: Motion Pictures and Filmstrips, 1958",
+          "page": 70,
+          "text": "THE SECRET SIX, a photoplay in nine reels by Metro-Goldwyn-Mayer Distributing Corp. © 22Apr31; LP2160. Loew's, Inc. (PWH); 23Apr58; R213542.",
+          "images": [
+            "/assets/proofs/the-secret-six-1931/the-secret-six-1931-renewal.png"
+          ]
+        },
+        "report": "/assets/proofs/the-secret-six-1931/the-secret-six-1931.md"
+      },
+      "sources": [
+        "https://cspd.law.duke.edu/publicdomainday/2027"
+      ]
     }
   ]
 }

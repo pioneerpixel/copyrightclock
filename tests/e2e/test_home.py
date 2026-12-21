@@ -25,7 +25,7 @@ def test_before_pd_day(browser, base_url):
         page.clock.install(time=datetime(2026, 12, 17, 12, tzinfo=UTC))
         page.goto("/")
         expect(page.locator("h1")).to_have_text("Public Domain Day 2027")
-        expect(page.locator("#list article")).to_have_count(5)
+        expect(page.locator("#list article")).to_have_count(6)
         expect(page.locator("#countdown")).to_have_text(re.compile(r"^\d+ days? \d\d:\d\d:\d\d$"))
         expect(page.locator("#tz-note")).to_contain_text("midnight UTC")
     finally:
@@ -116,7 +116,7 @@ def test_no_javascript(browser, base_url):
         page.goto("/")
         expect(page.locator("noscript a[href='2027/']")).to_be_visible()
         page.goto("/2027/")
-        expect(page.locator("article.work")).to_have_count(5)
+        expect(page.locator("article.work")).to_have_count(6)
     finally:
         context.close()
 
