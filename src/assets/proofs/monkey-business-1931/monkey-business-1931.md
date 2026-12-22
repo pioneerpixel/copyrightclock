@@ -16,7 +16,7 @@ original_registration:
   date: "17Sep31"
   cce_volume: "Motion Pictures 1912-1939 (compiled)"
   cce_part: ""
-  cce_page: 571
+  cce_page: 557
   cce_entry: ""
   exact_text: |
     MONKEY BUSINESS. 1931. 6,947 ft., sd. Credits: Director, Norman McLeod; story, S. J. Perelman, Will B. Johnstone; additional dialogue, Arthur Sheekman. © Paramount Publix Corp.; 17Sep31; LP2486.
@@ -38,7 +38,7 @@ renewal:
   basis: "PWH"
   cce_volume: "1958 cce_1958_motion"
   cce_part: ""
-  cce_page: 149
+  cce_page: 121
   cce_entry: ""
   exact_text: |
     MONKEY BUSINESS, a photoplay in eight reels by Paramount Publix Corp. © 17Sep31; L2486. Emka, Ltd. (PWH); 18Dec58; R227023.

@@ -16,7 +16,7 @@ original_registration:
   date: "2Feb31"
   cce_volume: "Motion Pictures 1912-1939 (compiled)"
   cce_part: ""
-  cce_page: 220
+  cce_page: 206
   cce_entry: ""
   exact_text: |
     DRACULA. Presented by Carl Laemmle. 1931. 9 reels. Adapted from the novel by Bram Stoker and the play by Hamilton Deane and John Balderston. Credits: Director, Tod Browning; screenplay, Garrett Fort; dialogue, Dudley Murphy. DRACULA. Cont'd. © Universal Pictures Corp.; 2Feb31; LP1947.
@@ -38,7 +38,7 @@ renewal:
   basis: "PWH"
   cce_volume: "1958 cce_1958_motion"
   cce_part: ""
-  cce_page: 145
+  cce_page: 117
   cce_entry: ""
   exact_text: |
     DRACULA, a photoplay in nine reels by Universal Pictures Corp. © 2Feb31; LP1947. Universal Pictures Co., Inc. (PWH); 30Dec58; R227698.

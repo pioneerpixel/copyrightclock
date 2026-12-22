@@ -204,4 +204,4 @@ def test_proof_referenced_files_exist_in_dist(tmp_path):
             if not isinstance(entries, dict):
                 continue
             for image in entries.get("images", []):
-                assert (out / image.lstrip("/")).is_file(), image
+                assert (out / image["src"].lstrip("/")).is_file(), image

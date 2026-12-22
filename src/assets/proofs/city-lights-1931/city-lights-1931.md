@@ -16,7 +16,7 @@ original_registration:
   date: "1Feb31"
   cce_volume: "Motion Pictures 1912-1939 (compiled)"
   cce_part: ""
-  cce_page: 151
+  cce_page: 137
   cce_entry: ""
   exact_text: |
     CITY LIGHTS. United Artists. 1931. 9 reels, sd. Credits: Written and directed by Charles Chaplin. © Charles Chaplin; 1Feb31; LP2034.
@@ -38,7 +38,7 @@ renewal:
   basis: "A"
   cce_volume: "1958 cce_1958_motion"
   cce_part: ""
-  cce_page: 144
+  cce_page: 116
   cce_entry: ""
   exact_text: |
     CITY LIGHTS, a photoplay in nine reels by Charles Chaplin. © 1Feb31; L2034. Charles Chaplin (A); 1Jul58; R217556.

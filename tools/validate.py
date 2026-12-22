@@ -85,18 +85,20 @@ PROOF_REQUIRED = ("verdict", "report", "registration", "renewal")
 PROOF_ALLOWED = {"verdict", "report", "registration", "renewal"}
 PROOF_VERDICTS = ("PASS", "PENDING", "NOT RENEWED")
 
-PROOF_SECTION_REQUIRED = ("number", "date", "claimant", "volume", "page", "text", "images")
+PROOF_SECTION_REQUIRED = ("number", "date", "claimant", "volume", "text", "images")
 PROOF_SECTION_ALLOWED = {
     "number",
     "date",
     "claimant",
     "volume",
-    "page",
     "text",
     "images",
 }
 RENEWAL_REQUIRED = (*PROOF_SECTION_REQUIRED, "basis")
 RENEWAL_ALLOWED = set(PROOF_SECTION_ALLOWED) | {"basis"}
+# "page" is printed in the catalog; "pdf_page" is the position in the scanned PDF.
+PROOF_IMAGE_KEYS = ("src", "page", "pdf_page")
+CROP_PDF_PAGE_RE = re.compile(r"[-_]p(\d+)[^/]*$", re.IGNORECASE)
 
 
 class Validator:
@@ -410,9 +412,6 @@ class Validator:
             cpath = self.join_path(path, key)
             if key == "images":
                 self.validate_proof_images(cpath, value, work_id)
-            elif key == "page":
-                if type(value) is not int or isinstance(value, bool):
-                    self.prob(self.fname, cpath, "must be an integer")
             else:
                 self.check_string(cpath, value)
         text = section.get("text")
@@ -434,10 +433,21 @@ class Validator:
             self.prob(self.fname, path, "must not be empty")
         for i, image in enumerate(images):
             epath = self.join_path(path, self.seg_index(i))
-            if type(image) is not str:
-                self.prob(self.fname, epath, "must be a string")
+            if type(image) is not dict:
+                self.prob(self.fname, epath, "must be an object")
                 continue
-            self.validate_proof_path(epath, image, work_id, "image")
+            self.note_duplicates(epath, image)
+            self.check_keys(epath, image, set(PROOF_IMAGE_KEYS), PROOF_IMAGE_KEYS)
+            src = image.get("src")
+            if "src" in image:
+                self.validate_proof_path(self.join_path(epath, "src"), src, work_id, "image")
+            for key in ("page", "pdf_page"):
+                if key in image and (type(image[key]) is not int or image[key] < 1):
+                    self.prob(self.fname, self.join_path(epath, key), "must be a positive integer")
+            named = CROP_PDF_PAGE_RE.search(src) if type(src) is str else None
+            pdf_page = image.get("pdf_page")
+            if named and type(pdf_page) is int and pdf_page != int(named[1]):
+                self.prob(self.fname, epath, f"pdf_page {pdf_page} does not match filename")
 
     # --- year file ---------------------------------------------------------
 

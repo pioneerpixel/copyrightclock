@@ -1,9 +1,12 @@
 """Validator tests: each check fails on a mini dataset broken one way at a time."""
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 VALIDATE = Path(__file__).resolve().parent.parent / "tools" / "validate.py"
 
@@ -244,9 +247,14 @@ PROOF = {
         "date": "1Feb31",
         "claimant": "Test Claimant",
         "volume": "Cumulative Series, Motion Pictures 1912-1939",
-        "page": 10,
         "text": "TEST WORK. 1931. \u00a9 Test Claimant; 1Feb31; LP1.",
-        "images": ["/assets/proofs/test-work/test-work-registration.png"],
+        "images": [
+            {
+                "src": "/assets/proofs/test-work/test-work-registration.png",
+                "page": 10,
+                "pdf_page": 24,
+            }
+        ],
     },
     "renewal": {
         "number": "R1",
@@ -254,9 +262,14 @@ PROOF = {
         "claimant": "Test Claimant",
         "basis": "PWH",
         "volume": "Third Series, Vol. 12, Parts 12-13: Motion Pictures and Filmstrips, 1958",
-        "page": 20,
         "text": "TEST WORK. \u00a9 1Feb31; LP1. Test Claimant (PWH); 1Jul58; R1.",
-        "images": ["/assets/proofs/test-work/test-work-renewal.png"],
+        "images": [
+            {
+                "src": "/assets/proofs/test-work/test-work-renewal.png",
+                "page": 20,
+                "pdf_page": 34,
+            }
+        ],
     },
 }
 
@@ -291,7 +304,7 @@ def test_proof_bad_verdict(tmp_path):
 def test_proof_missing_image(tmp_path):
     work = dict(WORK)
     proof = json.loads(json.dumps(PROOF))
-    proof["registration"]["images"] = ["/assets/proofs/test-work/does-not-exist.png"]
+    proof["registration"]["images"][0]["src"] = "/assets/proofs/test-work/does-not-exist.png"
     work["proof"] = proof
     write_dataset(tmp_path, works=[work])
     write_proof_files(tmp_path)
@@ -336,3 +349,65 @@ def test_proof_number_must_match_text(tmp_path):
     write_dataset(tmp_path, works=[work])
     write_proof_files(tmp_path)
     assert_broken(run_validator(tmp_path), "number LP9 not found in text")
+
+
+@pytest.mark.parametrize("key", ["page", "pdf_page"])
+@pytest.mark.parametrize("value", [None, "24", True, 0])
+def test_proof_image_needs_real_page_numbers(tmp_path, key, value):
+    work = dict(WORK)
+    proof = json.loads(json.dumps(PROOF))
+    proof["registration"]["images"][0][key] = value
+    work["proof"] = proof
+    write_dataset(tmp_path, works=[work])
+    write_proof_files(tmp_path)
+    assert_broken(run_validator(tmp_path), f"{key}: must be a positive integer")
+
+
+def test_proof_image_missing_page(tmp_path):
+    work = dict(WORK)
+    proof = json.loads(json.dumps(PROOF))
+    del proof["registration"]["images"][0]["page"]
+    work["proof"] = proof
+    write_dataset(tmp_path, works=[work])
+    write_proof_files(tmp_path)
+    assert_broken(run_validator(tmp_path), "missing field: page")
+
+
+@pytest.mark.parametrize("name", ["w-p221.png", "w-P221.png", "w_p221.png", "w-p0221.png"])
+def test_proof_crop_filename_must_match_pdf_page(tmp_path, name):
+    work = dict(WORK)
+    proof = json.loads(json.dumps(PROOF))
+    image = proof["registration"]["images"][0]
+    image["src"] = f"/assets/proofs/test-work/{name}"
+    work["proof"] = proof
+    write_proof_files(tmp_path)
+    crop = tmp_path.parent / "src" / "assets" / "proofs" / "test-work" / name
+    crop.write_bytes(b"not a png")
+
+    image["pdf_page"] = 220
+    write_dataset(tmp_path, works=[work])
+    assert_broken(run_validator(tmp_path), "pdf_page 220 does not match filename")
+
+    image["pdf_page"] = 221
+    write_dataset(tmp_path, works=[work])
+    result = run_validator(tmp_path)
+    assert result.returncode == 0, result.stdout
+
+
+def test_real_reports_agree_with_data():
+    root = VALIDATE.parent.parent
+    for path in sorted((root / "data").glob("[0-9]*.json")):
+        for work in json.loads(path.read_text(encoding="utf-8"))["works"]:
+            if "proof" not in work:
+                continue
+            report = (root / "src" / work["proof"]["report"].lstrip("/")).read_text(
+                encoding="utf-8"
+            )
+            entries = [work["proof"]["registration"], work["proof"]["renewal"]]
+            firsts = [entry["images"][0] for entry in entries]
+            texts = re.findall(r"^  exact_text: \|\n    (.*)$", report, re.MULTILINE)
+            pages = re.findall(r"^  cce_page: (\d+)$", report, re.MULTILINE)
+            pdf_pages = re.findall(r"^  pdf_page: (\d+)$", report, re.MULTILINE)
+            assert texts == [entry["text"] for entry in entries], work["id"]
+            assert pages == [str(image["page"]) for image in firsts], work["id"]
+            assert pdf_pages == [str(image["pdf_page"]) for image in firsts], work["id"]
