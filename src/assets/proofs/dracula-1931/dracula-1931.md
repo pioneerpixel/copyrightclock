@@ -19,7 +19,7 @@ original_registration:
   cce_page: 220
   cce_entry: ""
   exact_text: |
-    DRACULA, Presented by Carl Laemmle. 1931. 9 reels, Adapted from the novel by Bram Stoker and the play by Hamilton Deane and John Balderston, Credits: Director, Tod Browning; screen- play, Garrett Fort; dialogue, Dudley Mur- phy. DRACULA. Cont'd. © Universal Pictures Corp.; 2Feb31; LP1947,
+    DRACULA. Presented by Carl Laemmle. 1931. 9 reels. Adapted from the novel by Bram Stoker and the play by Hamilton Deane and John Balderston. Credits: Director, Tod Browning; screenplay, Garrett Fort; dialogue, Dudley Murphy. DRACULA. Cont'd. © Universal Pictures Corp.; 2Feb31; LP1947.
   pdf_file: "Motionpict19121939librrich0010.pdf"
   pdf_page: 220
   proof_image: "dracula-1931-registration-p220.png"

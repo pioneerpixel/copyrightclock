@@ -19,7 +19,7 @@ original_registration:
   cce_page: 700
   cce_entry: ""
   exact_text: |
-    THE PUBLIC ENEMY. 1931. 9 reels, sd. Credits: Kubec Glasmon, John Bright; director, William A. Wellman; screenplay adaptation, Harvey Thew. © Warner Bros. Pictures, Inc.; 4Apr31; LP2194.
+    THE PUBLIC ENEMY. 1931. 9 reels, sd. Credits: Kubec Glasmon, John Bright; director, William A. Wellman; screen adaptation, Harvey Thew. © Warner Bros. Pictures, Inc.; 4Apr31; LP2194.
   pdf_file: "Motionpict19121939librrich0010.pdf"
   pdf_page: 700
   proof_image: "the-public-enemy-1931-registration.png"

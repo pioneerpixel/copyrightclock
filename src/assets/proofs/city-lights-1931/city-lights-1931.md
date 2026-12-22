@@ -19,7 +19,7 @@ original_registration:
   cce_page: 151
   cce_entry: ""
   exact_text: |
-    CITY LIGHTS. United Artists. 1931, 9 reels, sd. Credits: Written and directed by Charles Chaplin, © Charles Chaplin; 1Feb31; LP2034.
+    CITY LIGHTS. United Artists. 1931. 9 reels, sd. Credits: Written and directed by Charles Chaplin. © Charles Chaplin; 1Feb31; LP2034.
   pdf_file: "Motionpict19121939librrich0010.pdf"
   pdf_page: 151
   proof_image: "city-lights-1931-registration.png"

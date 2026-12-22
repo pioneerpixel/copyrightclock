@@ -19,7 +19,7 @@ original_registration:
   cce_page: 295
   cce_entry: ""
   exact_text: |
-    FRANKENSTEIN. 1931. 8 reels. Adapted from the play by Peggy Webling, which was based on the novel by Mrs. Percy B. Shelley. Credits: Director, James Whale; adapta- tion, John L, Balderston; screenplay, Garrett Fort, Francis Edward Faragoh. © Universal Pictures Corp.; 16Nov31; LP2631,.
+    FRANKENSTEIN. 1931. 8 reels. Adapted from the play by Peggy Webling, which was based on the novel by Mrs. Percy B. Shelley. Credits: Director, James Whale; adaptation, John L. Balderston; screenplay, Garrett Fort, Francis Edward Faragoh. © Universal Pictures Corp.; 16Nov31; LP2631.
   pdf_file: "Motionpict19121939librrich0010.pdf"
   pdf_page: 295
   proof_image: "frankenstein-1931-registration.png"

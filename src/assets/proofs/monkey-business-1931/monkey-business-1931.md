@@ -19,7 +19,7 @@ original_registration:
   cce_page: 571
   cce_entry: ""
   exact_text: |
-    MONKEY BUSINESS, 1931. 6,947 ft., sd. Credits: Director, Norman McLeod; story, S. J. Perelman, Will B. Johnstone; additional dialogue, Arthur Sheekman. © Paramount Publix Corp.; 17Sep31; LP2486.
+    MONKEY BUSINESS. 1931. 6,947 ft., sd. Credits: Director, Norman McLeod; story, S. J. Perelman, Will B. Johnstone; additional dialogue, Arthur Sheekman. © Paramount Publix Corp.; 17Sep31; LP2486.
   pdf_file: "Motionpict19121939librrich0010.pdf"
   pdf_page: 571
   proof_image: "monkey-business-1931-registration.png"
