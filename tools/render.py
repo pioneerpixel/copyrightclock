@@ -115,23 +115,27 @@ def render_proof(work: dict) -> str:
         parts.append(f"<dt>{esc(label)} claimant</dt><dd>{esc(entry.get('claimant', ''))}</dd>")
         if section == "renewal":
             parts.append(f"<dt>{esc(label)} basis</dt><dd>{esc(entry.get('basis', ''))}</dd>")
-        cce_text = f"{entry.get('volume', '')}, p. {entry.get('page', '')}"
+        images = [image for image in entry.get("images", []) if type(image) is dict]
+        pages = [str(image.get("page", "")) for image in images]
+        cce_text = (
+            f"{entry.get('volume', '')}, {'pp.' if len(pages) > 1 else 'p.'} {', '.join(pages)}"
+        )
         parts.append(f"<dt>Catalog of Copyright Entries</dt><dd>{esc(cce_text)}</dd>")
         parts.append("</dl>")
-        for image in entry.get("images", []):
-            if type(image) is not str:
-                continue
-            size = png_size(image)
+        for image in images:
+            src = image.get("src", "")
+            size = png_size(src)
             width = f' width="{size[0]}"' if size else ""
             height = f' height="{size[1]}"' if size else ""
             parts.append("<figure>")
             parts.append(
-                f'<img src="{esc(image)}" loading="lazy" decoding="async"{width}{height} '
+                f'<img src="{esc(src)}" loading="lazy" decoding="async"{width}{height} '
                 f'alt="{esc(entry.get("text", ""))}">'
             )
-            parts.append(
-                f"<figcaption>{esc(label)}, page {esc(entry.get('page', ''))}</figcaption>"
+            caption = (
+                f"{label}, page {image.get('page', '')} (PDF page {image.get('pdf_page', '')})"
             )
+            parts.append(f"<figcaption>{esc(caption)}</figcaption>")
             parts.append("</figure>")
     parts.append(f'<p><a href="{esc(proof.get("report", ""))}">Full proof report</a></p></details>')
     return "\n".join(parts)

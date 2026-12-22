@@ -16,7 +16,7 @@ original_registration:
   date: "22Apr31"
   cce_volume: "Motion Pictures 1912-1939 (compiled)"
   cce_part: ""
-  cce_page: 767
+  cce_page: 753
   cce_entry: ""
   exact_text: |
     THE SECRET SIX. A George Hill-Cosmopolitan Production. 1931. 9 reels, sd., b&w. Credits: Director, George Hill; story and dialogue, Frances Marion; film editor, Blanche Sewell. © Metro Goldwyn Mayer Distributing Corp.; 22Apr31; LP2160.
@@ -38,7 +38,7 @@ renewal:
   basis: "PWH"
   cce_volume: "1958 cce_1958_motion"
   cce_part: ""
-  cce_page: 70
+  cce_page: 56
   cce_entry: ""
   exact_text: |
     THE SECRET SIX, a photoplay in nine reels by Metro-Goldwyn-Mayer Distributing Corp. © 22Apr31; L2160. Loew's, Inc. (PWH); 23Apr58; R213542.
@@ -49,7 +49,7 @@ renewal:
 verdict: "PASS"
 verdict_reason: "Renewal R213542 on 23Apr58 within window 22 Apr 1958 to 22 Apr 1959"
 
-notice: "not checked from CCE"
+notice: "The copyright notice on the film itself was not checked. Confirming it needs a copy of the film as published."
 
 special_case:
   foreign: False

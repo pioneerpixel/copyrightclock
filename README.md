@@ -62,6 +62,11 @@ other), `creators` (list of `{ name, role? }`), `published`, `pd_date`
 `caveats`, `notes` (optional), `sources` (at least one `https://` URL). See
 DESIGN.md §4 for the full model.
 
+A work may have a `proof`: its registration and renewal in the Catalog of
+Copyright Entries. Each proof image is `{ src, page, pdf_page }`: `page` is the
+number printed in the catalog, `pdf_page` the position in the scanned PDF. A
+`-pNNN` in a crop's file name must equal its `pdf_page`.
+
 ## Check the data
 
 `python tools/validate.py` prints `OK years=1 works=8 upcoming=0 todos=24`

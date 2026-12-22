@@ -178,9 +178,8 @@ def test_render_work_proof_block(tmp_path, monkeypatch):
                 "date": "1Feb31",
                 "claimant": "Reg Claimant",
                 "volume": "Reg Volume",
-                "page": 5,
                 "text": "REG TEXT; 1Feb31; LP1.",
-                "images": ["/assets/proofs/w/reg.png"],
+                "images": [{"src": "/assets/proofs/w/reg.png", "page": 5, "pdf_page": 19}],
             },
             "renewal": {
                 "number": "R2",
@@ -188,9 +187,8 @@ def test_render_work_proof_block(tmp_path, monkeypatch):
                 "claimant": "Ren Claimant",
                 "basis": "PWH",
                 "volume": "Ren Volume",
-                "page": 6,
                 "text": "REN TEXT; 3Mar58; R2.",
-                "images": ["/assets/proofs/w/ren.png"],
+                "images": [{"src": "/assets/proofs/w/ren.png", "page": 6, "pdf_page": 34}],
             },
         }
     )
@@ -213,8 +211,33 @@ def test_render_work_proof_block(tmp_path, monkeypatch):
         '<img src="/assets/proofs/w/ren.png" loading="lazy" decoding="async" '
         'width="9" height="4" alt="REN TEXT; 3Mar58; R2.">'
     ) in html
+    assert "<figcaption>Registration, page 5 (PDF page 19)</figcaption>" in html
+    assert "<figcaption>Renewal, page 6 (PDF page 34)</figcaption>" in html
     assert '<a href="/assets/proofs/w/w.md">Full proof report</a>' in html
     assert html.index('<details class="proof"') < html.index('<p class="sources">')
+
+
+def test_entry_on_two_pages_cites_both_and_captions_each():
+    work = make_work(
+        proof={
+            "verdict": "PASS",
+            "report": "/assets/proofs/w/w.md",
+            "registration": {
+                "volume": "Reg Volume",
+                "images": [
+                    {"src": "/assets/proofs/w/a.png", "page": 206, "pdf_page": 220},
+                    {"src": "/assets/proofs/w/b.png", "page": 207, "pdf_page": 221},
+                ],
+            },
+        }
+    )
+    html = render_work(work, "2026-12-17")
+    assert "<dd>Reg Volume, pp. 206, 207</dd>" in html
+    first, second = html.split("<figure>")[1:]
+    assert "a.png" in first
+    assert "<figcaption>Registration, page 206 (PDF page 220)</figcaption>" in first
+    assert "b.png" in second
+    assert "<figcaption>Registration, page 207 (PDF page 221)</figcaption>" in second
 
 
 def test_every_real_proof_renders():
@@ -265,9 +288,14 @@ def test_render_work_proof_escapes_values():
                 "date": "1Feb31",
                 "claimant": "Claimant & Co.",
                 "volume": "Vol, 1",
-                "page": 3,
                 "text": "<script>entry text</script>",
-                "images": ["/assets/proofs/esc-proof/esc-proof-registration.png"],
+                "images": [
+                    {
+                        "src": "/assets/proofs/esc-proof/esc-proof-registration.png",
+                        "page": 3,
+                        "pdf_page": 17,
+                    }
+                ],
             },
             "renewal": {
                 "number": "R&lt;99&gt;",
@@ -275,9 +303,14 @@ def test_render_work_proof_escapes_values():
                 "claimant": "Claimant",
                 "basis": "PWH",
                 "volume": "Vol 2",
-                "page": 4,
                 "text": "renewal text",
-                "images": ["/assets/proofs/esc-proof/esc-proof-renewal.png"],
+                "images": [
+                    {
+                        "src": "/assets/proofs/esc-proof/esc-proof-renewal.png",
+                        "page": 4,
+                        "pdf_page": 32,
+                    }
+                ],
             },
         },
     }
