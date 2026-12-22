@@ -7,6 +7,7 @@ valid data; specific output is tested on small made-up works.
 from __future__ import annotations
 
 import json
+import re
 import struct
 import sys
 import zlib
@@ -307,3 +308,21 @@ def test_free_heading_names_date_until_pd_date():
     assert '<h4>Free to use from <time datetime="2027-01-01">January 1, 2027</time></h4>' in before
     after = render_work(work, "2027-01-01")
     assert "<h4>Free to use</h4>" in after
+
+
+def test_captions_match_page_numbers_in_crop_filenames():
+    checked = []
+    for path in sorted(DATA_PATH.parent.glob("[0-9]*.json")):
+        for work in json.loads(path.read_text(encoding="utf-8"))["works"]:
+            figures = re.findall(
+                r'<img src="([^"]+)".*?<figcaption>[^<]*, page (\d+)</figcaption>',
+                render_work(work, "2026-12-17"),
+                re.DOTALL,
+            )
+            for src, shown in figures:
+                named = re.search(r"-p(\d+)\.png$", src)
+                if named:
+                    checked.append((src, shown, named[1]))
+    assert checked, "no crop with -pNNN in its filename was rendered"
+    wrong = [(src, shown) for src, shown, expected in checked if shown != expected]
+    assert not wrong, f"caption page differs from filename: {wrong}"

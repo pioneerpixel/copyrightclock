@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import pathlib
+import re
 import struct
 from datetime import date
 from urllib.parse import urlparse
@@ -86,6 +87,12 @@ def png_size(url_path: str) -> tuple[int, int] | None:
         return None
 
 
+def crop_page(image: str, entry_page: object) -> object:
+    """The page a crop shows: its filename's -pNNN, else the proof entry's page."""
+    named = re.search(r"-p(\d+)\.png$", image)
+    return int(named[1]) if named else entry_page
+
+
 def render_proof(work: dict) -> str:
     """Render one work's proof as a collapsible <details>, or '' when absent."""
     proof = work.get("proof")
@@ -129,9 +136,8 @@ def render_proof(work: dict) -> str:
                 f'<img src="{esc(image)}" loading="lazy" decoding="async"{width}{height} '
                 f'alt="{esc(entry.get("text", ""))}">'
             )
-            parts.append(
-                f"<figcaption>{esc(label)}, page {esc(entry.get('page', ''))}</figcaption>"
-            )
+            page = crop_page(image, entry.get("page", ""))
+            parts.append(f"<figcaption>{esc(label)}, page {esc(page)}</figcaption>")
             parts.append("</figure>")
     parts.append(f'<p><a href="{esc(proof.get("report", ""))}">Full proof report</a></p></details>')
     return "\n".join(parts)
