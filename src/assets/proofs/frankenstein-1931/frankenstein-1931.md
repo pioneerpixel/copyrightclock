@@ -49,7 +49,7 @@ renewal:
 verdict: "PASS"
 verdict_reason: "Renewal R243591 on 12Oct59 within window 16 Nov 1958 to 16 Nov 1959"
 
-notice: "not checked from CCE"
+notice: "The copyright notice on the film itself was not checked. Confirming it needs a copy of the film as published."
 
 special_case:
   foreign: False
