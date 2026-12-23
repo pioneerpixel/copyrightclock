@@ -394,7 +394,78 @@
         "report": "/assets/proofs/the-secret-six-1931/the-secret-six-1931.md"
       },
       "sources": [
-        "https://cspd.law.duke.edu/publicdomainday/2027"
+        "https://archive.org/details/Motionpict19121939librrich0010",
+        "https://archive.org/details/catalogofcopyrig3121213li"
+      ]
+    },
+    {
+      "id": "the-maltese-falcon-1931",
+      "title": "The Maltese Falcon",
+      "category": "film",
+      "creators": [
+        {
+          "name": "Roy Del Ruth",
+          "role": "director"
+        }
+      ],
+      "published": 1931,
+      "pd_date": "2027-01-01",
+      "hook": "TODO",
+      "free": [
+        "The 1931 film"
+      ],
+      "protected": [
+        {
+          "what": "The 1941 film with Humphrey Bogart",
+          "pd_date": "2037-01-01",
+          "basis": "renewed 22 April 1969, R460031"
+        }
+      ],
+      "caveats": [
+        "TODO"
+      ],
+      "notes": [
+        "The 1958 catalog misprints this film's renewal number as R125575, which belongs to a piece of music renewed in 1954. The right number is probably R215575."
+      ],
+      "proof": {
+        "verdict": "PASS",
+        "registration": {
+          "number": "LP2266",
+          "date": "28May31",
+          "claimant": "Warner Bros. Pictures, Inc.",
+          "volume": "Cumulative Series, Motion Pictures 1912-1939",
+          "text": "THE MALTESE FALCON. 1931. 9 reels, sd. Based on the novel by Dashiell Hammett. Credits: Director, Roy Del Ruth; screenplay and dialogue, Maude Fulton. © Warner Bros. Pictures, Inc.; 28May31; LP2266.",
+          "images": [
+            {
+              "src": "/assets/proofs/the-maltese-falcon-1931/the-maltese-falcon-1931-registration.png",
+              "page": 511,
+              "pdf_page": 525
+            }
+          ]
+        },
+        "renewal": {
+          "number": "R125575",
+          "date": "29May58",
+          "claimant": "Associated Artists Productions Corp.",
+          "basis": "PWH",
+          "volume": "Third Series, Vol. 12, Parts 12-13: Motion Pictures and Filmstrips, 1958",
+          "text": "THE MALTESE FALCON, a photoplay in nine reels by Warner Bros. Pictures, Inc. © 28May31; L2266. Associated Artists Productions Corp. (PWH); 29May58; R125575.",
+          "images": [
+            {
+              "src": "/assets/proofs/the-maltese-falcon-1931/the-maltese-falcon-1931-renewal.png",
+              "page": 53,
+              "pdf_page": 67
+            }
+          ]
+        },
+        "report": "/assets/proofs/the-maltese-falcon-1931/the-maltese-falcon-1931.md"
+      },
+      "sources": [
+        "https://archive.org/details/Motionpict19121939librrich0010",
+        "https://archive.org/details/catalogofcopyrig3121213li",
+        "https://archive.org/details/catalogofcopyri41libr",
+        "https://archive.org/details/catalogofcopyrig385libr",
+        "https://archive.org/details/catalogofc19693231213libr"
       ]
     }
   ]
