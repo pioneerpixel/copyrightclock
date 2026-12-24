@@ -290,8 +290,8 @@ On January 2, 2027 (UTC), 2027 appears in Previous years. Its list also stays
 on the home page until there's a 2028 list.
 
 Every second, the countdown is recomputed from the clock, and `chooseView` is
-re-run. If the mode or year changed, the page re-renders, so the midnight flip
-happens live.
+re-run. If the mode, year or target changed, the page re-renders, so the
+midnight flip happens live.
 
 ### 5.4 Example timeline (UTC, curated years: 2027)
 
@@ -375,6 +375,7 @@ Output: `OK years=1 works=8 upcoming=0 todos=24` (exit 0), or
 | `e2e/test_clock.py` | `clock.js` functions run in the browser under several time zones. |
 | `e2e/test_home.py` | Uses `page.clock`: the countdown; the flip at 23:59:59Z; UTC being independent of the visitor's zone; `?tz=local` in Pacific/Auckland and America/Los_Angeles; the January 2 state; Previous years; no-JS. |
 | `e2e/test_pages.py` | The year page and calendar content; no console errors (CSP); axe-core reports no serious or critical violations in light and dark themes; 44 px targets and no sideways scrolling at 320 px. |
+| `e2e/test_rollover.py` | The home page at each rollover instant and left open across it, in UTC and America/Los_Angeles; year pages match the data; internal links resolve. |
 
 `tests/conftest.py` builds the site once per session into a temp folder, with
 `--now 2026-12-17T00:00:00Z` so the output is deterministic. It serves the
