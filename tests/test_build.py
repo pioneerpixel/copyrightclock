@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 BUILD = Path(__file__).resolve().parent.parent / "tools" / "build.py"
 REPO = Path(__file__).resolve().parent.parent
@@ -205,3 +208,36 @@ def test_proof_referenced_files_exist_in_dist(tmp_path):
                 continue
             for image in entries.get("images", []):
                 assert (out / image["src"].lstrip("/")).is_file(), image
+
+
+@pytest.mark.parametrize(
+    ("page", "label"),
+    [
+        ("index.html", "Countdown"),
+        ("2027/index.html", "2027 list"),
+        ("calendar/index.html", "100-year calendar"),
+        ("404.html", None),
+    ],
+)
+def test_navigation_marks_the_current_page(tmp_path, page, label):
+    run_build(tmp_path)
+    html = (tmp_path / "out" / page).read_text(encoding="utf-8")
+    assert html.index('aria-label="Site"') < html.index("<h1")
+    current = re.findall(r'aria-current="page">([^<]*)<', html)
+    assert current == ([label] if label else [])
+
+
+def test_calendar_jump_links_all_have_a_year_to_land_on(tmp_path):
+    run_build(tmp_path)
+    calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
+    stops = re.findall(r'<li><a href="#y(\d{4})">', calendar)
+    assert stops == ["2027", *(str(year) for year in range(2030, 2121, 10))]
+    for year in stops:
+        assert f'<h2 id="y{year}">' in calendar
+
+
+def test_calendar_dates_only_what_is_not_january_1(tmp_path):
+    run_build(tmp_path)
+    calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
+    assert "January 1, 2028" not in calendar_section(calendar, 2028)
+    assert "February 15, 2067" in calendar_section(calendar, 2067)

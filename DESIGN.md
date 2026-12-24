@@ -374,7 +374,7 @@ Output: `OK years=1 works=8 upcoming=0 todos=24` (exit 0), or
 | `test_build.py` | `dist/` has every expected file; the calendar has 100 years; a broken data file makes the build exit 1. |
 | `e2e/test_clock.py` | `clock.js` functions run in the browser under several time zones. |
 | `e2e/test_home.py` | Uses `page.clock`: the countdown; the flip at 23:59:59Z; UTC being independent of the visitor's zone; `?tz=local` in Pacific/Auckland and America/Los_Angeles; the January 2 state; Previous years; no-JS. |
-| `e2e/test_pages.py` | The year page and calendar content; no console errors (CSP); axe-core reports no serious or critical violations on the home page, `/2027/` and `/calendar/`. |
+| `e2e/test_pages.py` | The year page and calendar content; no console errors (CSP); axe-core reports no serious or critical violations in light and dark themes; 44 px targets and no sideways scrolling at 320 px. |
 
 `tests/conftest.py` builds the site once per session into a temp folder, with
 `--now 2026-12-17T00:00:00Z` so the output is deterministic. It serves the
@@ -398,6 +398,12 @@ Dev dependencies (all in `requirements-dev.txt`, pinned):
   with the date in a `<time>` element.
 - From that date on, the build moves the item to **Free to use**, as "… (since
   January 1, 2032)". The daily rebuild means nobody has to edit old years.
+- Each work shows its copyright's life as a three-step timeline: **Published**,
+  **Copyright renewed**, **Free to use**. The exact dates come from its proof.
+  A renewal appears only when the proof's verdict is `PASS`, and the catalog's
+  publication date only when its year matches `published`; otherwise the
+  timeline gives the year alone. On wide screens the line is drawn to scale:
+  renewal in the 28th year, free after the 96th.
 - Before a work's `pd_date`, its heading reads "Free to use from January 1,
   2027"; from that date on, just "Free to use".
 - **Previous years:** a section on the home page, described in §5.3.
@@ -409,6 +415,9 @@ Dev dependencies (all in `requirements-dev.txt`, pinned):
 
 - **Window:** the next 100 Public Domain Days from the build date. Built
   2026-12-17, it covers 2027 to 2126. The daily rebuild slides it forward.
+- **Jump links:** the first year and each decade, in a bar that stays in view.
+- **Dates:** January 1 isn't repeated on every line, because the note at the top
+  says it. Any other date is written out.
 - **Rows:** one per year, in this order:
   1. **Rule lines** from `tools/rules.py` (§4.5):
      - 2027–2073: "US works published in Y−96"
@@ -497,6 +506,17 @@ tests behave like production.
   second.
 - Light and dark themes via `prefers-color-scheme`. AA contrast, visible
   `:focus-visible`, tabular numerals, system fonts, `rem` sizes, no animation.
+- **Look:** design tokens at the top of `style.css`. The palette comes from the
+  Catalog of Copyright Entries scans (yellow-green paper, brown-black ink), and
+  colour carries meaning: green is free, wine is still protected, blue is a
+  link. Titles and the clock use a slab serif, like the catalog.
+- **Navigation** sits at the top of every page and marks the current one with
+  `aria-current`. Lists end with a button to the calendar.
+- **Phone first:** links and buttons are at least 44 by 44 px, and nothing
+  scrolls sideways at 320 px except the calendar's jump links.
+- **No jumping:** the home page holds space for what `home.js` fills in, using
+  the `loading` class and `aria-busy`, so the layout stays still on a slow
+  connection.
 - axe-core runs in CI (§7.2).
 - **No-JS:** the year pages and calendar are complete static HTML. The home
   page's `<noscript>` links to every year page and the calendar.

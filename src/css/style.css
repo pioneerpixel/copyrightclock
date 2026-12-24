@@ -1,190 +1,646 @@
-/* copyrightclock: system fonts, light and dark themes, no animation. */
+/* copyrightclock: system fonts, light and dark themes, no animation.
+   Mobile first: the base rules are the phone layout; wider screens add columns. */
 
-/* Colours keep at least 4.5:1 contrast against their background in both themes. */
+/* ---------- Design tokens ---------- */
+
+/* The palette comes from the Catalog of Copyright Entries scans: yellow-green
+   paper and brown-black ink. Colour carries meaning: paper marks the clock and
+   the evidence, green means free, wine means still protected, blue means link.
+   Text keeps at least 4.5:1 contrast on every surface, in both themes. */
 :root {
-  --color-text: #111827;
-  --color-link: #0f5aa6;
-  --color-bg: #ffffff;
-  --color-border: #c7c7c7;
-  --color-muted: #6b7280;
+  color-scheme: light dark;
+
+  --color-ink: #26231a;
+  --color-muted: #5c5848;
+  --color-page: #ffffff;
+  --color-paper: #dfe0a6;
+  --color-paper-ink: #26231a;
+  --color-evidence: #f3f4dc;
+  --color-line: #8d8a74;
+  --color-line-soft: #d9d8c6;
+  --color-link: #1d4696;
+  --color-free: #1f6b35;
+  --color-protected: #8c2347;
+
+  /* Slab serif, like the printed catalog, for titles and the clock. */
+  --font-display: Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", "Sitka Small", Georgia, serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Type scale: 1.25 steps from a 1rem body, plus the clock. */
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-clock: clamp(3.5rem, 2.25rem + 6vw, 6.5rem);
+
+  /* Spacing: multiples of 4px. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Only things you can press or open are rounded. */
+  --radius: 0.375rem;
+  --target: 2.75rem; /* 44px: the smallest touch target */
+  --page: 64rem;
+  --measure: 38rem;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-text: #e5e7eb;
-    --color-link: #60a5fa;
-    --color-bg: #0b0c10;
-    --color-border: #374151;
-    --color-muted: #9ca3af;
+    --color-ink: #ecebdc;
+    --color-muted: #b3b09c;
+    --color-page: #1b1a13;
+    --color-paper: #3d3e1f;
+    --color-paper-ink: #f1f1c9;
+    --color-evidence: #28281a;
+    --color-line: #8d8a74;
+    --color-line-soft: #403e31;
+    --color-link: #a5c1ff;
+    --color-free: #8fd6a0;
+    --color-protected: #f2a3bb;
   }
 }
 
-* {
+/* ---------- Base ---------- */
+
+*,
+::before,
+::after {
   box-sizing: border-box;
 }
 html {
-  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 body {
-  margin: 0 auto;
-  max-width: 42rem;
-  padding: 1rem 1.25rem;
-  color: var(--color-text);
-  background: var(--color-bg);
-  font-family:
-    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  margin: 0;
+  color: var(--color-ink);
+  background: var(--color-page);
+  font-family: var(--font-text);
+  font-size: var(--text-m);
   line-height: 1.5;
+  overflow-wrap: break-word;
 }
-
+/* The paper colour runs edge to edge; the content keeps one shared column. */
+.site-nav,
+.hero,
+main,
+footer {
+  padding-inline: max(var(--space-4), (100% - var(--page)) / 2);
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
 h1 {
-  font-size: 1.75rem;
-  margin: 1.5rem 0 0.75rem;
+  font-size: var(--text-xl);
 }
+/* Smaller than the titles under it on purpose: people scan for the works, and
+   the category only sorts them. */
 h2 {
-  font-size: 1.375rem;
-  margin: 1.5rem 0 0.5rem;
+  font-size: var(--text-l);
 }
 h3 {
-  font-size: 1.125rem;
-  margin: 1.25rem 0 0.5rem;
+  font-size: var(--text-xl);
 }
 h4 {
-  font-size: 1rem;
-  margin: 1rem 0 0.5rem;
+  margin: 0;
+  font-size: var(--text-m);
 }
-p {
-  margin: 0 0 1rem;
-}
-ul {
-  margin: 0 0 1rem 1.5rem;
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
 }
 a {
   color: var(--color-link);
+  text-underline-offset: 0.2em;
 }
-a:visited {
-  color: var(--color-link);
+a:hover {
+  text-decoration-thickness: 2px;
 }
-a:hover,
-a:focus {
-  text-decoration: underline;
-}
-
-.skip-link {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-.skip-link:focus-visible {
-  position: static;
-  width: auto;
-  height: auto;
-  padding: 0.5rem;
-  margin: 0;
-  border: 1px solid currentColor;
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
-  white-space: nowrap;
-}
-
 :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 2px;
 }
 
-.countdown {
-  font-size: 2.5rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: bold;
+.skip-link {
+  position: absolute;
+  left: -10000px;
+}
+.skip-link:focus-visible {
+  left: var(--space-2);
+  top: var(--space-2);
+  z-index: 2;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-page);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
+/* A link that stands alone gets a full-size touch target. */
+.target,
+.sources a,
+.report a,
+.pd-year a,
+#previous a,
+noscript a {
+  display: inline-block;
+  min-width: var(--target);
+  padding-block: calc((var(--target) - 1lh) / 2);
+}
+
+/* The one filled control: what to do next. */
+.button {
+  display: inline-block;
+  min-height: var(--target);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius);
+  background: var(--color-link);
+  color: var(--color-page);
+  font-weight: 600;
+  text-decoration: none;
+}
+.button:hover {
+  text-decoration: underline;
+}
+.button:focus-visible {
+  outline-color: var(--color-link);
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead {
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+}
+.masthead a:not(.button) {
+  color: inherit;
+}
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-6);
+  list-style: none;
+}
+.site-nav a {
+  display: block;
+  min-width: var(--target);
+  padding-block: var(--space-3);
+  text-decoration: none;
+}
+.site-nav a:hover {
+  text-decoration: underline;
+}
+/* A bar as well as weight, so the current page doesn't depend on colour. */
+.site-nav [aria-current] {
+  font-weight: 700;
+  box-shadow: inset 0 -3px currentColor;
+}
+
+.hero {
+  padding-block: var(--space-6) var(--space-4);
+}
+.hero > * + * {
+  margin-top: var(--space-4);
+}
+.countdown {
+  /* On a narrow phone the ticking time drops under the days. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.2em;
+  font-family: var(--font-display);
+  font-size: var(--text-clock);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+.hero > .countdown {
+  margin-top: var(--space-1);
+}
+.countdown .time {
+  font-size: 0.5em;
+  font-weight: 400;
+}
+.intro {
+  max-width: var(--measure);
+  font-size: var(--text-l);
+  line-height: 1.4;
+}
+/* The calendar's intro is a page of conditions, not a one-line lead. */
+.intro.terms {
+  padding-bottom: var(--space-4);
+  font-size: var(--text-m);
+}
+.tz {
+  max-width: var(--measure);
+  font-size: var(--text-s);
+}
 #status:empty,
 #intro:empty,
-#tz-note:empty,
-#countdown:empty {
+#tz-note:empty {
   display: none;
 }
+.countdown:empty {
+  display: none;
+}
+/* The script fills these in. Until it does, hold their space so nothing jumps
+   on a slow connection. Without JavaScript they stay collapsed. */
+@media (scripting: enabled) {
+  .loading #countdown:empty {
+    display: block;
+    min-height: 1lh;
+  }
+  .loading #intro:empty {
+    display: block;
+    min-height: 3lh;
+  }
+  .loading #tz-note:empty {
+    display: block;
+    min-height: 2lh;
+  }
+  .loading #tz-toggle[hidden] {
+    display: inline-block;
+    visibility: hidden;
+  }
+  #list[aria-busy="true"]:empty {
+    min-height: 100vh;
+  }
+}
 
+/* ---------- Lists of works ---------- */
+
+main {
+  padding-block: var(--space-8) var(--space-12);
+}
+#status {
+  margin-bottom: var(--space-6);
+  color: var(--color-protected);
+  font-weight: 600;
+}
+
+.category + .category {
+  margin-top: var(--space-16);
+}
 .work {
-  border-top: 1px solid var(--color-border);
-  padding-top: 1rem;
-  margin-top: 1rem;
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-6) var(--space-4);
+  border-bottom: 1px solid var(--color-line-soft);
+  scroll-margin-top: var(--space-4);
 }
-.work:first-child {
-  border-top: none;
-  padding-top: 0;
-  margin-top: 0;
+h2 + .work {
+  padding-top: var(--space-4);
 }
-.pd-year {
-  border-top: 1px solid var(--color-border);
-  padding-top: 1rem;
-  margin-top: 1.5rem;
+.work-head > * + * {
+  margin-top: var(--space-2);
 }
-.pd-year:first-child {
-  border-top: none;
+.work-body > * + * {
+  margin-top: var(--space-4);
 }
-
-.hook {
-  font-style: italic;
+.work-body {
+  min-width: 0;
+}
+.creators {
   color: var(--color-muted);
 }
-.later,
+.hook {
+  font-size: var(--text-l);
+  line-height: 1.4;
+}
+.note,
+.caveats,
+.protected {
+  max-width: var(--measure);
+}
+.protected,
+.caveats {
+  padding-left: var(--space-4);
+}
+.protected {
+  border-left: 3px solid var(--color-protected);
+  list-style: none;
+}
+h4:has(+ .protected) {
+  color: var(--color-protected);
+}
+h4 + ul {
+  margin-top: var(--space-1);
+}
 .basis {
   color: var(--color-muted);
 }
-.data-link,
-.sources {
-  font-size: 0.875rem;
-  color: var(--color-muted);
+
+/* The life of one copyright: published, renewed, free. It's an ordered list
+   because the steps are a sequence. On a phone the line runs down the side. */
+.term {
+  --dot: 0.875rem;
+  list-style: none;
+}
+.term > li {
+  position: relative;
+  padding: 0 0 var(--space-3) var(--space-6);
+}
+.term > li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: calc((1lh - var(--dot)) / 2);
+  width: var(--dot);
+  height: var(--dot);
+  border: 3px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-line);
+}
+.term > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--dot) / 2 - 1px);
+  top: calc(1lh / 2);
+  height: 100%;
+  border-left: 2px solid var(--color-line);
+}
+.term > li:last-child {
+  padding-bottom: 0;
+}
+.term b,
+.term h4 {
+  font-weight: 700;
+}
+.term .free {
+  margin: 0;
+  list-style: none;
+}
+.term-end h4 {
+  color: var(--color-free);
+}
+/* An open ring until the date arrives, filled once the work is free. */
+.term > .term-end::before {
+  border-color: var(--color-free);
+  background: var(--color-free);
+}
+.term > .waiting::before {
+  background: var(--color-page);
 }
 
+.sources {
+  color: var(--color-muted);
+  font-size: var(--text-s);
+}
+.sources a,
+.data-link a {
+  overflow-wrap: anywhere;
+}
+.work-body > .sources {
+  margin-top: var(--space-1); /* the links bring their own space */
+}
+
+/* ---------- Copyright proof ---------- */
+
 .proof {
-  border: 1px solid var(--color-border);
-  padding: 1rem;
-  margin: 1rem 0;
+  border-radius: var(--radius);
+  background: var(--color-evidence);
 }
 .proof summary {
+  min-height: var(--target);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  color: var(--color-link);
   cursor: pointer;
-  font-weight: bold;
-  padding: 0.5rem 0;
+  font-weight: 600;
 }
-.proof dl {
-  margin: 0.5rem 0 0 1.5rem;
-  padding: 0;
+.proof summary:hover {
+  text-decoration: underline;
+}
+.proof-part {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+/* The scan is the evidence, so it comes before the details typed out from it. */
+.proof-part {
+  display: flex;
+  flex-direction: column;
+}
+.proof-part dl {
+  order: 1;
 }
 .proof dt {
-  font-weight: bold;
-  margin: 0.5rem 0 0.25rem;
+  margin-top: var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--text-s);
 }
-.proof dd {
-  margin: 0 0 0.75rem 1.5rem;
-}
-.proof figure {
-  margin: 0.5rem 0;
-  padding: 0;
+.proof figure + figure {
+  margin-top: var(--space-4);
 }
 .proof img {
+  display: block;
   max-width: 100%;
   height: auto;
-  display: block;
 }
 .proof figcaption {
-  font-size: 0.875rem;
+  margin-top: var(--space-1);
   color: var(--color-muted);
-  margin: 0.25rem 0 0;
+  font-size: var(--text-s);
 }
-.proof p {
-  margin: 0.5rem 0 0;
+.proof .report {
+  padding: 0 var(--space-4) var(--space-2);
+}
+
+/* ---------- What comes after the list ---------- */
+
+.next {
+  margin-top: var(--space-8);
+}
+.data-link {
+  margin-top: var(--space-4);
+  color: var(--color-muted);
+}
+#previous {
+  margin-top: var(--space-12);
+}
+#previous ul,
+noscript ul {
+  list-style: none;
+}
+#previous ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+
+footer {
+  padding-block: var(--space-6);
+  border-top: 1px solid var(--color-line-soft);
+  color: var(--color-muted);
+  font-size: var(--text-s);
+}
+footer p {
+  max-width: var(--measure);
+}
+
+/* ---------- 100-year calendar ---------- */
+
+/* Stays in view: this page is a hundred rows long. One row that scrolls
+   sideways on a phone, so it never covers more than its own height. */
+main:has(> .jump) {
+  padding-top: 0;
+}
+.jump {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin-inline: calc(-1 * var(--space-4));
+  background: var(--color-page);
+  border-bottom: 1px solid var(--color-line);
+}
+.jump ul {
+  display: flex;
+  overflow-x: auto;
+  list-style: none;
+}
+.jump a {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+.jump a:focus-visible {
+  outline-offset: -3px;
+}
+.pd-year {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-line-soft);
+}
+.pd-year h2 {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  scroll-margin-top: calc(var(--target) + var(--space-6));
+}
+.pd-year ul {
+  max-width: var(--measure);
+  list-style: none;
+}
+.pd-year li + li {
+  margin-top: var(--space-1);
+}
+.pd-year .mine {
+  font-weight: 600;
+}
+/* Links inside a sentence keep their tall target without spreading the lines. */
+.pd-year .dated a,
+.pd-year .queued a {
+  display: inline;
+  padding-block: var(--space-3);
+}
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 48rem) {
+  h1 {
+    font-size: var(--text-2xl);
+  }
+  .hero {
+    padding-block: var(--space-8);
+  }
+  main {
+    padding-block: var(--space-12) var(--space-16);
+  }
+  .loading #intro:empty {
+    min-height: 2lh;
+  }
+
+  /* Titles in one column, facts in the other: you can scan the titles alone. */
+  .work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr);
+    gap: var(--space-8);
+    padding-block: var(--space-8) var(--space-6);
+  }
+
+  /* Registration beside renewal, to compare them. */
+  .proof-parts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .jump {
+    margin-inline: 0;
+  }
+  .jump a {
+    padding-inline: var(--space-3);
+  }
+  .pd-year {
+    grid-template-columns: 8rem 1fr;
+  }
+}
+
+@media (min-width: 64rem) {
+  /* The time zone details move beside the clock, so the first work shows
+     without scrolling. */
+  .hero:has(.tz) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    column-gap: var(--space-8);
+  }
+  .hero:has(.tz) > * {
+    grid-column: 1;
+  }
+  .hero > .tz {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: end;
+    margin-top: 0;
+  }
+
+  /* The line turns sideways and is drawn to scale: a renewal came in the 28th
+     year, 68 years before the end of the 96. */
+  .term {
+    display: grid;
+    grid-template-columns: 1fr 10.5rem;
+  }
+  .term.steps-3 {
+    grid-template-columns: 28fr 68fr 10.5rem;
+  }
+  .term > li {
+    padding: calc(var(--dot) + var(--space-2)) var(--space-2) 0 0;
+  }
+  .term > li::before {
+    top: 0;
+  }
+  .term > li:not(:last-child)::after {
+    left: 0;
+    top: calc(var(--dot) / 2 - 1px);
+    width: 100%;
+    height: 0;
+    border-left: 0;
+    border-top: 2px solid var(--color-line);
+  }
+  .term b,
+  .term h4,
+  .term h4 time {
+    display: block;
+  }
 }

@@ -103,11 +103,27 @@ def calendar_start(today: str) -> int:
     return started.year if (started.month, started.day) == (1, 1) else started.year + 1
 
 
-def year_links(root, years):
-    return "".join(f'<li><a href="{root}{year}/">{year}</a></li>' for year in reversed(years))
+def nav_items(root, years, current):
+    """The site navigation, with the page being shown marked for everyone."""
+    pages = [("home", root, "Countdown")]
+    pages += [(year, f"{root}{year}/", f"{year} list") for year in reversed(years)]
+    pages.append(("calendar", f"{root}calendar/", "100-year calendar"))
+    items = []
+    for key, href, label in pages:
+        here = ' aria-current="page"' if key == current else ""
+        items.append(f'<li><a href="{href}"{here}>{label}</a></li>')
+    return "\n".join(items)
 
 
-def render_page(template, *, title, description, root, head_extra, header, main, links):
+def next_step(root):
+    """Where to go after the last work: the end of a list was a dead end."""
+    return (
+        f'<p class="next"><a class="button" href="{root}calendar/">'
+        "See the next 100 Public Domain Days</a></p>"
+    )
+
+
+def render_page(template, *, title, description, root, head_extra, header, main, nav, hero="hero"):
     return template.substitute(
         title=title,
         description=description,
@@ -115,7 +131,8 @@ def render_page(template, *, title, description, root, head_extra, header, main,
         head_extra=head_extra,
         header=header,
         main=main,
-        year_links=links,
+        nav=nav,
+        hero_class=hero,
     )
 
 
@@ -125,11 +142,13 @@ def home_header():
             '<h1 id="heading">Public Domain Day</h1>',
             '<p id="countdown" class="countdown" aria-hidden="true"></p>',
             '<p id="countdown-sr" class="sr-only"></p>',
-            '<p id="tz-note" class="tz-note"></p>',
-            '<p><a id="tz-toggle" href="?tz=local" hidden>'
-            "Count down to midnight in my time zone instead"
-            "</a></p>",
+            # The intro says what the countdown is for, so it comes before the
+            # time zone details.
             '<p id="intro" class="intro"></p>',
+            '<div class="tz"><p id="tz-note"></p>'
+            '<p><a id="tz-toggle" class="target" href="?tz=local" hidden>'
+            "Count down to midnight in my time zone instead"
+            "</a></p></div>",
         ]
     )
 
@@ -148,7 +167,8 @@ def home_main(years, site_config):
         [
             noscript,
             '<p id="status" role="alert"></p>',
-            '<div id="list"></div>',
+            '<div id="list" aria-busy="true"></div>',
+            next_step(""),
             '<section id="previous" aria-labelledby="previous-heading" hidden>'
             '<h2 id="previous-heading">Previous years</h2>'
             '<ul id="previous-list"></ul></section>',
@@ -170,6 +190,22 @@ def year_intro(data, year, today):
     return (
         f"On January 1, {year}, these US works published in {year - 96} entered the public domain."
     )
+
+
+def dated_prefix(iso):
+    """'<time>…</time>: ' for a date that isn't January 1, else nothing.
+
+    The year heading and the page intro already say January 1.
+    """
+    return "" if iso.endswith("-01-01") else f"{render.time_tag(iso)}: "
+
+
+def calendar_jump(today):
+    """Links to the start of the window and to each decade in it."""
+    start = calendar_start(today)
+    stops = [start, *(year for year in range(start + 1, start + 100) if year % 10 == 0)]
+    links = "".join(f'<li><a href="#y{year}">{year}</a></li>' for year in stops)
+    return f'<nav class="jump" aria-label="Jump to a year"><ul>{links}</ul></nav>'
 
 
 def calendar_sections(
@@ -209,20 +245,21 @@ def calendar_sections(
     sections: list[str] = []
     for Y in range(start, start + 100):
         items: list[str] = []
-        for date_iso, text in rules.rules_for(Y):
-            items.append(f"<li>{render.time_tag(date_iso)}: {render.esc(text)}</li>")
+        for _date_iso, text in rules.rules_for(Y):
+            # The one rule that isn't January 1 names its date in its own text.
+            items.append(f"<li>{render.esc(text)}</li>")
         if Y in data_by_year:
             n = len(data_by_year[Y].get("works", []))
             items.append(f'<li class="mine"><a href="../{Y}/">My list for {Y}</a> ({n} works)</li>')
         for pd, what, title, list_year, work_id in sorted(dated.get(Y, [])):
             anchor = f'<a href="../{list_year}/#{work_id}">{list_year} list</a>'
             items.append(
-                f'<li class="dated">{render.time_tag(pd)}: {render.esc(what)} '
+                f'<li class="dated">{dated_prefix(pd)}{render.esc(what)} '
                 f"({title}, from the {anchor})</li>"
             )
         for item in sorted(queued.get(Y, []), key=lambda it: (it["pd_date"], it["title"])):
             bits = [
-                f'<li class="queued">{render.time_tag(item["pd_date"])}: ',
+                f'<li class="queued">{dated_prefix(item["pd_date"])}',
                 f"{render.esc(item['title'])}",
             ]
             if item.get("published") is not None:
@@ -260,7 +297,8 @@ def build(out_dir, data_dir, today):
             head_extra=HOME_HEAD_EXTRA,
             header=home_header(),
             main=home_main(years, site_config),
-            links=year_links("", years),
+            nav=nav_items("", years, "home"),
+            hero="hero loading",  # home.js fills it in, then drops "loading"
         )
     }
     for year in years:
@@ -268,9 +306,10 @@ def build(out_dir, data_dir, today):
         intro = year_intro(data, year, today)
         header = f'<h1>Public Domain Day {year}</h1><p class="intro">{html.escape(intro)}</p>'
         data_link = (
-            f'<p class="data-link">Data: <a href="../data/{year}.json">{year}.json</a> (CC0)</p>'
+            f'<p class="data-link">Data: <a class="target" href="../data/{year}.json">'
+            f"{year}.json</a> (CC0)</p>"
         )
-        main = render.render_year(data, today) + "\n" + data_link
+        main = "\n".join([render.render_year(data, today), next_step("../"), data_link])
         page = render_page(
             template,
             title=f"Public Domain Day {year}",
@@ -279,11 +318,13 @@ def build(out_dir, data_dir, today):
             head_extra="",
             header=header,
             main=main,
-            links=year_links("../", years),
+            nav=nav_items("../", years, year),
         )
         pages[f"{year}/index.html"] = page
         pages[f"fragments/{year}.html"] = render.render_year(data, today)
-    calendar_body = calendar_sections(data_by_year, upcoming_items, today)
+    calendar_body = "\n".join(
+        [calendar_jump(today), calendar_sections(data_by_year, upcoming_items, today)]
+    )
     pages["calendar/index.html"] = render_page(
         template,
         title="The next 100 Public Domain Days",
@@ -293,9 +334,11 @@ def build(out_dir, data_dir, today):
         ),
         root="../",
         head_extra="",
-        header=(f'<h1>The next 100 Public Domain Days</h1><p class="intro">{CALENDAR_INTRO}</p>'),
+        header=(
+            f'<h1>The next 100 Public Domain Days</h1><p class="intro terms">{CALENDAR_INTRO}</p>'
+        ),
         main=calendar_body,
-        links=year_links("../", years),
+        nav=nav_items("../", years, "calendar"),
     )
     pages["404.html"] = render_page(
         template,
@@ -303,9 +346,11 @@ def build(out_dir, data_dir, today):
         description="Page not found",
         root="/",
         head_extra="",
-        header=('<h1>Page not found</h1><p><a href="/">Back to the countdown</a></p>'),
+        header=(
+            '<h1>Page not found</h1><p><a class="button" href="/">Back to the countdown</a></p>'
+        ),
         main="",
-        links=year_links("/", years),
+        nav=nav_items("/", years, None),
     )
 
     out = pathlib.Path(out_dir)
