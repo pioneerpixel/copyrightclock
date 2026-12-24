@@ -7,16 +7,62 @@ a matching timezone_id.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
 from datetime import UTC, datetime
 
+import pytest
+from conftest import REPO, serve_site
 from playwright.sync_api import expect
+
+AFTER_PD_DAY = "2027-01-02T00:05:00Z"
 
 
 def _new_page(browser, base_url, **kwargs):
     context = browser.new_context(base_url=base_url, **kwargs)
     page = context.new_page()
     return context, page
+
+
+def _data_copy(tmp_path_factory):
+    """A data folder holding only 2027, so later real year files change nothing."""
+    root = tmp_path_factory.mktemp("repo")
+    data = root / "data"
+    data.mkdir()
+    # The validator looks for proof files in the src/ folder beside data/.
+    shutil.copytree(REPO / "src" / "assets", root / "src" / "assets")
+    for name in ("2027.json", "upcoming.json"):
+        shutil.copyfile(REPO / "data" / name, data / name)
+    return data
+
+
+@pytest.fixture(scope="module")
+def site_2027(tmp_path_factory):
+    with serve_site(tmp_path_factory, _data_copy(tmp_path_factory), AFTER_PD_DAY) as url:
+        yield url
+
+
+@pytest.fixture(scope="module")
+def site_2028(tmp_path_factory):
+    data = _data_copy(tmp_path_factory)
+    work = {
+        "id": "made-up-book",
+        "title": "Made-up Book",
+        "category": "book",
+        "creators": [{"name": "Nobody"}],
+        "published": 1932,
+        "pd_date": "2028-01-01",
+        "hook": "A work that exists only in this test.",
+        "free": ["The text."],
+        "protected": [],
+        "caveats": [],
+        "sources": ["https://example.com/"],
+    }
+    year = {"schema": 1, "year": 2028, "jurisdiction": "US", "works": [work]}
+    (data / "2028.json").write_text(json.dumps(year), encoding="utf-8")
+    with serve_site(tmp_path_factory, data, AFTER_PD_DAY) as url:
+        yield url
 
 
 def test_before_pd_day(browser, base_url):
@@ -83,18 +129,40 @@ def test_los_angeles(browser, base_url):
         context.close()
 
 
-def test_january_2(browser, base_url):
-    context, page = _new_page(browser, base_url)
+@pytest.mark.parametrize(
+    "when",
+    [datetime(2027, 1, 2, 9, tzinfo=UTC), datetime(2027, 7, 1, 12, tzinfo=UTC)],
+    ids=["january_2", "mid_2027"],
+)
+def test_next_list_in_progress(browser, site_2027, when):
+    context, page = _new_page(browser, site_2027)
     try:
-        page.clock.install(time=datetime(2027, 1, 2, 9, tzinfo=UTC))
+        page.clock.install(time=when)
         page.goto("/")
         expect(page.locator("h1")).to_have_text("Public Domain Day 2028")
-        expect(page.locator("#intro")).to_contain_text("The 2028 list is in progress.")
-        link = page.get_by_role("link", name="See what joined on January 1, 2027")
-        expect(link).to_have_attribute("href", "2027/")
-        expect(page.locator("#previous")).to_be_visible()
-        expect(page.locator("#previous")).to_contain_text("2027")
-        expect(page.locator("#list article")).to_have_count(0)
+        expect(page.locator("#countdown")).to_have_text(re.compile(r"^\d+ days? \d\d:\d\d:\d\d$"))
+        expect(page.locator("#intro")).to_have_text(
+            "The 2028 list is in progress. "
+            "The works below joined the US public domain on January 1, 2027."
+        )
+        expect(page.locator("#list article")).to_have_count(7)
+        # Built after January 1: nothing may still read as waiting to be free.
+        expect(page.locator("#list")).not_to_contain_text("Free to use from")
+        expect(page.locator("#previous a[href='2027/']")).to_be_visible()
+        assert page.request.get(f"{site_2027}2027/").ok
+    finally:
+        context.close()
+
+
+def test_switches_to_2028_list_once_it_exists(browser, site_2028):
+    context, page = _new_page(browser, site_2028)
+    try:
+        page.clock.install(time=datetime(2027, 7, 1, 12, tzinfo=UTC))
+        page.goto("/")
+        expect(page.locator("h1")).to_have_text("Public Domain Day 2028")
+        expect(page.locator("#intro")).not_to_contain_text("in progress")
+        expect(page.locator("#list article")).to_have_count(1)
+        expect(page.locator("#list h3")).to_have_text("Made-up Book")
     finally:
         context.close()
 

@@ -108,15 +108,14 @@ async function render(view) {
     fragmentYear = view.year;
   } else {
     heading.textContent = `Public Domain Day ${targetYear}`;
-    intro.textContent = `The ${targetYear} list is in progress.`;
+    const progress = `The ${targetYear} list is in progress.`;
     if (view.recent) {
-      intro.appendChild(document.createTextNode(' '));
-      const a = document.createElement('a');
-      a.href = `${view.recent}/`;
-      a.textContent = `See what joined on January 1, ${view.recent}`;
-      intro.appendChild(a);
+      intro.textContent = `${progress} The works below joined the US public domain on January 1, ${view.recent}.`;
+      fragmentYear = view.recent;
+    } else {
+      intro.textContent = progress;
+      list.textContent = '';
     }
-    list.textContent = '';
   }
 
   if (fragmentYear !== null) {
