@@ -194,3 +194,45 @@ def test_calendar_jump_lands_below_the_sticky_links(browser, base_url):
         assert year["y"] >= bar["y"] + bar["height"]
     finally:
         context.close()
+
+
+BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
+REPORT = "https://cloudflareinsights.com/cdn-cgi/rum"
+
+
+@pytest.mark.parametrize("path", PATHS)
+def test_csp_lets_cloudflare_analytics_run(browser, base_url, path):
+    """Inject the tag as Cloudflare does, with stand-ins for its two addresses."""
+    context, page = _new_page(browser, base_url)
+    try:
+        sent = []
+
+        def inject(route):
+            response = route.fetch()
+            tag = f"<script defer src='{BEACON}'></script></body>"
+            route.fulfill(response=response, body=response.text().replace("</body>", tag))
+
+        def report(route):
+            sent.append(route.request.url)
+            route.fulfill(status=204, headers={"Access-Control-Allow-Origin": "*"})
+
+        page.add_init_script(
+            "window.blocked = [];"
+            "document.addEventListener('securitypolicyviolation',"
+            "  (event) => window.blocked.push(event.blockedURI));"
+        )
+        page.route(base_url + path.lstrip("/"), inject)
+        page.route(
+            BEACON,
+            lambda route: route.fulfill(
+                content_type="text/javascript",
+                body=f"fetch('{REPORT}', {{ method: 'POST', body: 'x' }});",
+            ),
+        )
+        page.route(REPORT, report)
+        with page.expect_response(REPORT):
+            page.goto(path)
+        assert sent == [REPORT]
+        assert page.evaluate("window.blocked") == []
+    finally:
+        context.close()

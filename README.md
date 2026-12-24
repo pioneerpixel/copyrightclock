@@ -3,16 +3,14 @@
 A countdown to Public Domain Day (January 1): US works published 96 years ago
 enter the US public domain that day. Each curated year gets its own page, and
 the 100-year calendar shows what enters when, year by year. US only,
-permanently. No tracking: no cookies, no analytics, no third-party requests.
-This is a hobby project, not legal advice — check each work's sources.
+permanently. This is a hobby project, not legal advice — check each work's sources.
 
 ## What it is
 
 The home page counts down to the next January 1 and shows that year's works.
 Every curated year has a static page at `/<year>/`, and `/calendar/` is the
 next 100 Public Domain Days, built from US term rules plus queued works. US
-only, permanently. No tracking (no cookies, no analytics, no third-party
-requests). Not legal advice: check each work's sources.
+only, permanently. Not legal advice: check each work's sources.
 
 ## Run it locally
 
@@ -89,7 +87,8 @@ Hosted on Cloudflare Pages at `copyrightclock.pages.dev`, with no custom
 domain. Build command `python3 tools/build.py`, output directory `dist`,
 environment variable `SKIP_DEPENDENCY_INSTALL=true`. A daily rebuild posts to
 the `CF_PAGES_DEPLOY_HOOK` deploy-hook secret, so tense, "since" dates and
-the calendar window stay current. Protect `main` with pull requests and four
+the calendar window stay current. The site's address is `BASE_URL` in
+`tools/build.py`. Protect `main` with pull requests and four
 required checks: "Lint, validate, unit tests, build",
 "Browser tests (chromium)", "Browser tests (firefox)" and
 "Browser tests (webkit)". GitHub security settings: Dependabot alerts and
@@ -98,8 +97,7 @@ and private vulnerability reporting. See DESIGN.md §10.
 
 ## Privacy
 
-No cookies, no analytics, no third-party requests. The hosting provider may
-keep its own logs.
+No cookies. Page views are counted with Cloudflare Web Analytics.
 
 ## License
 

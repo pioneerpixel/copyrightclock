@@ -43,8 +43,8 @@ Goals:
   itself, at the exact moment, without a reload.
 - Every year has a static page. A 100-year calendar shows what's coming.
 - Validation fails loudly, both locally and in CI. It blocks a broken deploy.
-- Static output, no accounts, no backend, no cookies, no analytics, no
-  third-party requests. CC0 throughout.
+- Static output, no accounts, no backend, no cookies. CC0 throughout. Page
+  views are counted with Cloudflare Web Analytics.
 
 Non-goals for v2: other countries; search; the physical-copy ordering flow
 (designed for later in §15, not built now).
@@ -485,14 +485,25 @@ Setup (by me, once; nothing deploys until I do this):
 
 `src/_headers` sets these response headers:
 
-- `Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+- `Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Access-Control-Allow-Origin: *`, only on `/data/*`, so others can reuse the
   CC0 data.
 
 The template also carries the CSP as a `<meta>` tag, so local preview and the
-tests behave like production.
+tests behave like production. Both apply, so both must allow the same things.
+
+The two Cloudflare addresses are for Web Analytics, which Cloudflare injects
+into the pages: the script it loads, and where that script sends page views.
+The injected tag carries only a token, so it sends to `cloudflareinsights.com`,
+not to the site's own origin.
+
+**Sharing and search.** Every page has a canonical URL, Open Graph tags and
+`twitter:card`, with one image for all of them (`src/assets/og.png`, 1200×630,
+text only). The build writes `sitemap.xml` and `robots.txt`; fragments and the
+404 page aren't in the sitemap. The site's address is `BASE_URL` in
+`tools/build.py`, the only place to change for a custom domain.
 
 ## 11. Accessibility, no-JS, scope
 

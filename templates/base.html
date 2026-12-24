@@ -3,9 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum; base-uri 'none'; form-action 'none'">
   <title>$title</title>
   <meta name="description" content="$description">
+  <link rel="canonical" href="$url">
+  <meta property="og:title" content="$title">
+  <meta property="og:description" content="$description">
+  <meta property="og:url" content="$url">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="$image">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="${root}css/style.css">
 $head_extra
 </head>
@@ -26,7 +33,7 @@ $header
 $main
   </main>
   <footer>
-    <p>A hobby project. Code and data are CC0 1.0. No cookies, no tracking. Not legal advice: check each work's sources.</p>
+    <p>A hobby project. Code and data are CC0 1.0. No cookies. Not legal advice: check each work's sources.</p>
     <p><a class="target" href="#top">Back to top</a></p>
   </footer>
 </body>
