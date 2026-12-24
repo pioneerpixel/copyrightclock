@@ -5,11 +5,17 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import struct
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+
+from build import BASE_URL, OG_IMAGE
 
 BUILD = Path(__file__).resolve().parent.parent / "tools" / "build.py"
 REPO = Path(__file__).resolve().parent.parent
@@ -32,6 +38,9 @@ EXPECTED_FILES = [
     "_headers",
     "404.html",
     ".dist-marker",
+    "sitemap.xml",
+    "robots.txt",
+    "assets/og.png",
 ]
 
 
@@ -241,3 +250,75 @@ def test_calendar_dates_only_what_is_not_january_1(tmp_path):
     calendar = (tmp_path / "out" / "calendar" / "index.html").read_text(encoding="utf-8")
     assert "January 1, 2028" not in calendar_section(calendar, 2028)
     assert "February 15, 2067" in calendar_section(calendar, 2067)
+
+
+def pages(out):
+    """Every built page (fragments are pieces of one, not pages)."""
+    return {
+        p.relative_to(out).as_posix(): p.read_text(encoding="utf-8")
+        for p in out.rglob("*.html")
+        if p.parent.name != "fragments"
+    }
+
+
+def test_header_and_meta_csp_agree(tmp_path):
+    run_build(tmp_path)
+    out = tmp_path / "out"
+    headers = (out / "_headers").read_text(encoding="utf-8")
+    header = re.search(r"Content-Security-Policy: (.+)", headers).group(1)
+    directives = [d.strip() for d in header.split(";")]
+    # A meta tag can't carry frame-ancestors; everything else must match.
+    expected = [d for d in directives if not d.startswith("frame-ancestors")]
+    for name, html in pages(out).items():
+        meta = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+        assert [d.strip() for d in meta.group(1).split(";")] == expected, name
+    assert "unsafe" not in header
+    assert "*" not in header
+
+
+def test_every_page_has_matching_canonical_and_sharing_tags(tmp_path):
+    run_build(tmp_path)
+    built = pages(tmp_path / "out")
+    assert set(built) >= {"index.html", "2027/index.html", "calendar/index.html", "404.html"}
+    for name, html in built.items():
+        path = "404" if name == "404.html" else name.removesuffix("index.html")
+        assert re.findall(r'<link rel="canonical" href="([^"]+)">', html) == [BASE_URL + path]
+        tags = dict(re.findall(r'<meta (?:property|name)="([^"]+)" content="([^"]*)">', html))
+        assert tags["og:url"] == BASE_URL + path, name
+        assert tags["og:title"] == re.search(r"<title>(.*)</title>", html).group(1), name
+        assert tags["og:description"] == tags["description"], name
+        assert tags["og:type"] == "website", name
+        assert tags["og:image"] == BASE_URL + OG_IMAGE, name
+        assert tags["twitter:card"] == "summary_large_image", name
+
+
+def test_sharing_image_is_1200_by_630(tmp_path):
+    run_build(tmp_path)
+    png = (tmp_path / "out" / OG_IMAGE).read_bytes()
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
+    assert struct.unpack(">II", png[16:24]) == (1200, 630)
+
+
+def test_sitemap_lists_only_pages_that_exist(tmp_path):
+    run_build(tmp_path)
+    out = tmp_path / "out"
+    tree = ET.parse(out / "sitemap.xml")
+    urls = [loc.text for loc in tree.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+    assert BASE_URL in urls
+    assert BASE_URL + "calendar/" in urls
+    for year in YEARS:
+        assert f"{BASE_URL}{year}/" in urls
+    for url in urls:
+        assert url.startswith(BASE_URL), url
+        assert "fragments" not in url, url
+        assert (out / url.removeprefix(BASE_URL) / "index.html").is_file(), url
+    robots = (out / "robots.txt").read_text(encoding="utf-8")
+    assert f"Sitemap: {BASE_URL}sitemap.xml" in robots
+
+
+def test_removed_privacy_claims_stay_removed(tmp_path):
+    run_build(tmp_path)
+    files = [REPO / "README.md", REPO / "DESIGN.md", *(tmp_path / "out").rglob("*.html")]
+    for path in files:
+        text = " ".join(path.read_text(encoding="utf-8").split())
+        assert not re.search(r"\bno (tracking|analytics|third[- ]party)", text, re.I), path

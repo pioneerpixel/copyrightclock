@@ -25,6 +25,10 @@ import render
 import rules  # noqa: F401  (build.py imports validate, render and rules from its folder)
 import validate
 
+# Where the site is published. Canonical links, sharing tags, the sitemap and
+# robots.txt all come from this, so a custom domain is a change to this line.
+BASE_URL = "https://copyrightclock.pages.dev/"
+OG_IMAGE = "assets/og.png"
 TEMPLATE_PATH = pathlib.Path(__file__).resolve().parent.parent / "templates" / "base.html"
 SRC_PATH = pathlib.Path(__file__).resolve().parent.parent / "src"
 DEFAULT_OUT = pathlib.Path(__file__).resolve().parent.parent / "dist"
@@ -123,8 +127,22 @@ def next_step(root):
     )
 
 
-def render_page(template, *, title, description, root, head_extra, header, main, nav, hero="hero"):
+def sitemap(paths):
+    """A sitemap of the pages at these paths under BASE_URL."""
+    urls = "".join(f"<url><loc>{html.escape(BASE_URL + path)}</loc></url>\n" for path in paths)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls}</urlset>\n"
+    )
+
+
+def render_page(
+    template, *, path, title, description, root, head_extra, header, main, nav, hero="hero"
+):
     return template.substitute(
+        url=html.escape(BASE_URL + path),
+        image=html.escape(BASE_URL + OG_IMAGE),
         title=title,
         description=description,
         root=root,
@@ -288,6 +306,7 @@ def build(out_dir, data_dir, today):
     pages = {
         "index.html": render_page(
             template,
+            path="",
             title="Public Domain Day countdown",
             description=(
                 "Public Domain Day countdown: which US works enter the public domain"
@@ -312,6 +331,7 @@ def build(out_dir, data_dir, today):
         main = "\n".join([render.render_year(data, today), next_step("../"), data_link])
         page = render_page(
             template,
+            path=f"{year}/",
             title=f"Public Domain Day {year}",
             description=f"Public Domain Day {year}: works published in {year - 96}",
             root="../",
@@ -327,6 +347,7 @@ def build(out_dir, data_dir, today):
     )
     pages["calendar/index.html"] = render_page(
         template,
+        path="calendar/",
         title="The next 100 Public Domain Days",
         description=(
             "The next 100 Public Domain Days: which works enter the US "
@@ -342,6 +363,7 @@ def build(out_dir, data_dir, today):
     )
     pages["404.html"] = render_page(
         template,
+        path="404",  # Cloudflare Pages drops the .html
         title="Page not found",
         description="Page not found",
         root="/",
@@ -364,6 +386,11 @@ def build(out_dir, data_dir, today):
         shutil.copyfile(data_dir / f"{year}.json", out / "data" / f"{year}.json")
     shutil.copyfile(data_dir / "upcoming.json", out / "data" / "upcoming.json")
     shutil.copytree(SRC_PATH, out, dirs_exist_ok=True)
+    listed = ["", *(f"{year}/" for year in reversed(years)), "calendar/"]
+    (out / "sitemap.xml").write_text(sitemap(listed), encoding="utf-8")
+    (out / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}sitemap.xml\n", encoding="utf-8"
+    )
     (out / MARKER).write_text("", encoding="utf-8")
     return len(years)
 
