@@ -8,6 +8,7 @@ tests use via browser.new_context(base_url=...).
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import http.server
 import subprocess
@@ -31,28 +32,26 @@ class SilentHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-@pytest.fixture(scope="session")
-def dist_dir(tmp_path_factory):
-    """Build the site once, into a temp directory, for the whole session."""
-    out = tmp_path_factory.mktemp("site")
+def build_site(out, data_dir, now):
     subprocess.run(
         [
             sys.executable,
             str(TOOLS / "build.py"),
             "--out",
             str(out),
+            "--data",
+            str(data_dir),
             "--now",
-            NOW,
+            now,
         ],
         check=True,
     )
-    return out
 
 
-@pytest.fixture(scope="session")
-def base_url(dist_dir):
-    """Serve dist_dir on a free port and yield its base URL."""
-    handler = functools.partial(SilentHandler, directory=str(dist_dir))
+@contextlib.contextmanager
+def serve(directory):
+    """Serve directory on a free port and yield its base URL."""
+    handler = functools.partial(SilentHandler, directory=str(directory))
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
@@ -62,3 +61,26 @@ def base_url(dist_dir):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+@contextlib.contextmanager
+def serve_site(tmp_path_factory, data_dir, now):
+    """Build data_dir as of now into a temp folder and serve it."""
+    out = tmp_path_factory.mktemp("site")
+    build_site(out, data_dir, now)
+    with serve(out) as url:
+        yield url
+
+
+@pytest.fixture(scope="session")
+def dist_dir(tmp_path_factory):
+    """Build the site once, into a temp directory, for the whole session."""
+    out = tmp_path_factory.mktemp("site")
+    build_site(out, REPO / "data", NOW)
+    return out
+
+
+@pytest.fixture(scope="session")
+def base_url(dist_dir):
+    with serve(dist_dir) as url:
+        yield url

@@ -281,13 +281,13 @@ Here `cur` is the current year in the chosen zone:
 | When (in the chosen zone) | `mode` | Home page shows |
 |---|---|---|
 | Any day but Jan 1; `cur + 1` has a list | `countdown` | "Public Domain Day 2027", live countdown, zone note and toggle, the 2027 list. |
-| Any day but Jan 1; no list for `cur + 1` | `countdown`, `year: null` | Countdown to next Jan 1. "The 2028 list is in progress." A link: "See what joined on January 1, 2027". |
+| Any day but Jan 1; no list for `cur + 1` | `countdown`, `year: null` | "Public Domain Day 2028" and the countdown to it. "The 2028 list is in progress. The works below joined the US public domain on January 1, 2027." Then the `recent` list (2027), from its fragment. With no `recent` list either: the first sentence only, and no list. |
 | All of Jan 1, and `cur` has a list | `today` | "Happy Public Domain Day 2027!" "These works joined the US public domain today." The list. No countdown. |
 
 The **Previous years** section lists every curated year at or before `cur`,
 except a year being celebrated today, newest first. Each links to its own page.
-On January 2, 2027 (UTC), 2027 moves from the top of the page into Previous
-years.
+On January 2, 2027 (UTC), 2027 appears in Previous years. Its list also stays
+on the home page until there's a 2028 list.
 
 Every second, the countdown is recomputed from the clock, and `chooseView` is
 re-run. If the mode or year changed, the page re-renders, so the midnight flip
@@ -299,8 +299,8 @@ happens live.
 - **2026-12-31 23:59:59Z → 00:00:00Z:** flips to "Happy Public Domain Day
   2027!" without a reload. A visitor in Los Angeles sees this at 4 pm on
   December 31, local time. With `?tz=local`, they see it at their own midnight.
-- **2027-01-02:** countdown to 2028, "the 2028 list is in progress", and 2027
-  under Previous years.
+- **2027-01-02:** countdown to 2028, "the 2028 list is in progress", the 2027
+  list under it, and 2027 under Previous years. It stays like this all year.
 - **When I add `data/2028.json`:** the home page shows the 2028 list.
 
 ## 6. Build
