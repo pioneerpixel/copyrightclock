@@ -522,8 +522,8 @@ two stages:
    - upload `dist/` as an artifact, kept 7 days
 2. **`Browser tests (<browser>)`**: three parallel jobs (Chromium, Firefox,
    WebKit) that start only if stage 1 passes, with `fail-fast: false` so one
-   browser's failure doesn't hide the others'. Each runs
-   `python -m playwright install --with-deps <browser>`, then
+   browser's failure doesn't hide the others'. Each runs inside Microsoft's
+   Playwright container image, then runs
    `python -m pytest tests/e2e --browser <browser> --tracing retain-on-failure`,
    and uploads `test-results/` (Playwright traces) only on failure. WebKit
    matters here: Safari's date handling is a classic source of bugs.
@@ -540,9 +540,11 @@ Tuning choices:
 - **SHA pinning:** every action is pinned to a full commit SHA, with the
   version in a comment. That's the OpenSSF recommendation for public repos,
   and Dependabot updates the pins.
-- **Browsers aren't cached:** Playwright's docs advise against it, because
-  restoring the cache takes about as long as downloading, and the system
-  packages are needed anyway.
+- **Browsers come from the image:** installing their system packages on the
+  runner stalled on slow Ubuntu mirrors and hit the job timeout. The image is
+  pinned by version and digest, and its version must match the `playwright`
+  pin in `requirements-dev.txt`; `tests/test_ci.py` checks that. Dependabot
+  doesn't update the image, so a Playwright bump means editing `ci.yml` too.
 
 **`rebuild.yml`:** a daily cron at 00:05 UTC, plus manual runs. It POSTs to
 `CF_PAGES_DEPLOY_HOOK`, so tense, "since" dates and the calendar window stay

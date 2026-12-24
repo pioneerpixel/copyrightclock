@@ -54,6 +54,14 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The image holds the browsers and their system packages, so nothing comes
+    # from the Ubuntu mirrors. Its version must match the playwright pin in
+    # requirements-dev.txt (tests/test_ci.py checks).
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.66.0-resolute@sha256:73e83cde05efdacc086fca2b01b9b046ee52ad957c900e10586336d30a1d7cfd
+      options: --ipc=host
+    env:
+      HOME: /root # Firefox won't run as root with the runner's HOME
     strategy:
       fail-fast: false
       matrix:
@@ -64,13 +72,11 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
+          # No pip cache here: it runs the pip script, whose interpreter path
+          # doesn't exist inside the container.
           python-version-file: .python-version
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
       - name: Install dev tools
         run: python -m pip install -r requirements-dev.txt
-      - name: Install browser
-        run: python -m playwright install --with-deps ${{ matrix.browser }}
       - name: Browser tests
         run: python -m pytest tests/e2e --browser ${{ matrix.browser }} --tracing retain-on-failure
       - name: Upload traces
