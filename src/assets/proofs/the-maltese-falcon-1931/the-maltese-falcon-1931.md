@@ -64,6 +64,8 @@ searched_volumes:
     - "1958 cce_1958_motion"
 
 ---
+Note on the verdict: Our program did not pass this film by itself. It read the smudged registration date as 25May31, and it found that the printed renewal number doesn't fit in with the others of that day. We settled both points by reading the scans, as the next two notes explain.
+
 Note on the renewal number: The renewal entry clearly prints R125575, and it is quoted here as printed. That number belongs to a piece of music renewed on 10 February 1954 (Third Series, Vol. 8, Part 5C, p. 33), so it is a misprint. The right number is probably R215575: the same company's nine other renewals of that day run from R215566 to R215574 in registration order, this film comes next, and we found no R215575 in the volume.
 
 Note on the registration date: The second digit of the day in the registration date is smudged. It is read as 28May31, the date clearly printed in the renewal entry and in the 1931 catalog (New Series, Part 1, Group 3, Vol. 4, p. 214).
