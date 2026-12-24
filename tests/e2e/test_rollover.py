@@ -81,6 +81,7 @@ def _counting(year, left, list_year=None, previous=()):
     return {
         "heading": f"Public Domain Day {year}",
         "countdown": left,
+        "target": year,
         "intro": intro,
         "list": list_year or year,
         "previous": [f"{y}/" for y in previous],
@@ -92,6 +93,7 @@ def _celebrating(year, previous=()):
     return {
         "heading": f"Happy Public Domain Day {year}!",
         "countdown": "",
+        "target": None,
         "intro": "These works joined the US public domain today.",
         "list": year,
         "previous": [f"{y}/" for y in previous],
@@ -119,7 +121,33 @@ def _open(browser, base_url, zone, at):
     return context, page, errors
 
 
-def _check(page, errors, expected, lists):
+def _check_text(page):
+    text = page.title() + page.locator("body").inner_text()
+    assert not re.search(r"NaN|undefined|Invalid Date", text)
+
+
+def _check_notes(page, zone, target):
+    """The time zone note and the screen reader sentence; `target` is None on January 1."""
+    note = page.locator("#tz-note")
+    spoken = page.locator("#countdown-sr")
+    if target is None:
+        expect(note).to_have_text("Celebrating January 1 in UTC.")
+        expect(spoken).to_have_text("")
+        return
+    # Midnight UTC as the visitor's own calendar and clock show it.
+    day = f"January 1, {target}" if zone == "UTC" else f"December 31, {target - 1}"
+    hour = "12:00" if zone == "UTC" else "4:00"
+    name = page.evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone")
+    expect(note).to_have_text(
+        re.compile(
+            rf"^Counting down to midnight UTC\. That's {day}\D+{hour}\D+"
+            rf"where you are \({re.escape(name)}\)\.$"
+        )
+    )
+    expect(spoken).to_have_text(re.compile(rf"^\d.* until Public Domain Day {target}\.$"))
+
+
+def _check(page, errors, zone, expected, lists):
     """The home page shows `expected` and nothing broken."""
     works = lists[expected["list"]]
     expect(page.locator("#heading")).to_have_text(expected["heading"])
@@ -127,13 +155,19 @@ def _check(page, errors, expected, lists):
     expect(page.locator("#intro")).to_have_text(expected["intro"])
     expect(page.locator("#list article")).to_have_count(len(works["works"]))
     assert _article_ids(page, "#list article") == _ids(works)
+    expect(page).to_have_title(expected["heading"])
+    _check_notes(page, zone, expected["target"])
+    if expected["previous"]:
+        expect(page.locator("#previous")).to_be_visible()
+    else:
+        expect(page.locator("#previous")).to_be_hidden()
     previous = page.locator("#previous-list a")
     assert (
         previous.evaluate_all("els => els.map((el) => el.getAttribute('href'))")
         == (expected["previous"])
     )
 
-    assert not re.search(r"NaN|undefined", page.locator("body").inner_text())
+    _check_text(page)
     spoken = page.locator("#countdown-sr").text_content()
     assert not re.search(r"NaN|undefined", spoken)
     for text in (page.locator(".hero").inner_text(), spoken):
@@ -171,9 +205,11 @@ def _check_pages_and_links(page, errors, base_url, lists):
         assert _article_ids(page, "article.work") == _ids(data)
         for work in data["works"]:
             expect(page.locator(f"article#{work['id']}")).to_contain_text(work["title"])
+        _check_text(page)
         check_links()
     response = page.goto("/calendar/")
     assert response.ok
+    _check_text(page)
     check_links()
     assert errors == []
 
@@ -198,7 +234,7 @@ def test_instant(browser, only_2027, zone, iso, expected):
     at = datetime.fromisoformat(iso).replace(tzinfo=UTC)
     context, page, errors = _open(browser, only_2027, zone, at)
     try:
-        _check(page, errors, expected, LISTS_2027)
+        _check(page, errors, zone, expected, LISTS_2027)
         _check_pages_and_links(page, errors, only_2027, LISTS_2027)
     finally:
         context.close()
@@ -252,10 +288,10 @@ def test_page_left_open(browser, request, zone, site, iso, before, after):
     at = datetime.fromisoformat(iso).replace(tzinfo=UTC)
     context, page, errors = _open(browser, base_url, zone, at)
     try:
-        _check(page, errors, before, lists)
+        _check(page, errors, zone, before, lists)
         page.evaluate("window.sameDocument = true")
         page.clock.run_for(5000)
-        _check(page, errors, after, lists)
+        _check(page, errors, zone, after, lists)
         assert page.evaluate("window.sameDocument") is True, "the page reloaded"
         _check_pages_and_links(page, errors, base_url, lists)
     finally:

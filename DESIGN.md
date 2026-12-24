@@ -291,8 +291,7 @@ on the home page until there's a 2028 list.
 
 Every second, the countdown is recomputed from the clock, and `chooseView` is
 re-run. If the mode, year or target changed, the page re-renders, so the
-midnight flip
-happens live.
+midnight flip happens live.
 
 ### 5.4 Example timeline (UTC, curated years: 2027)
 
