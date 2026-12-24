@@ -167,7 +167,13 @@ async function render(view) {
 function tick() {
   const now = new Date();
   const view = chooseView(now, config.years, zone);
-  if (lastView === null || lastView.mode !== view.mode || lastView.year !== view.year) {
+  // The target too: without a list, the year stays null from one year to the next.
+  if (
+    lastView === null ||
+    lastView.mode !== view.mode ||
+    lastView.year !== view.year ||
+    lastView.target?.getTime() !== view.target?.getTime()
+  ) {
     void render(view);
   }
   if (view.target) {
