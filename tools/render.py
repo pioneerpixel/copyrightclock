@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import pathlib
+import re
 import struct
 from datetime import date
 from urllib.parse import urlparse
@@ -36,6 +37,9 @@ _MONTHS = (
 )
 
 
+CCE_DATE_RE = re.compile(r"^(\d{1,2})([A-Z][a-z]{2})(\d{2})$")
+
+
 def esc(s: object) -> str:
     """Escape a data string for HTML (quotes included)."""
     return html.escape(str(s), quote=True)
@@ -55,6 +59,21 @@ def format_date(iso: str) -> str:
 def time_tag(iso: str) -> str:
     """'<time datetime="2032-01-01">January 1, 2032</time>'."""
     return f'<time datetime="{esc(iso)}">{format_date(iso)}</time>'
+
+
+def cce_date(value: object) -> str | None:
+    """'16Nov31' -> '1931-11-16', or None. Every catalog year is in the 1900s."""
+    match = CCE_DATE_RE.match(value) if isinstance(value, str) else None
+    if match is None:
+        return None
+    day, short_month, short_year = match.groups()
+    for number, month in enumerate(_MONTHS, start=1):
+        if month.startswith(short_month):
+            try:
+                return date(1900 + int(short_year), number, int(day)).isoformat()
+            except ValueError:
+                return None
+    return None
 
 
 def link_label(url: str) -> str:
@@ -95,23 +114,29 @@ def render_proof(work: dict) -> str:
     if verdict == "PASS":
         ren = proof.get("renewal")
         number = ren.get("number", "") if type(ren) is dict else ""
-        date = ren.get("date", "") if type(ren) is dict else ""
-        summary = f"Copyright proof: renewed {number} ({date})"
+        # The timeline above already gives the renewal date, in plain words.
+        summary = f"Copyright proof: renewal {number}"
     elif verdict == "PENDING":
         summary = "Copyright proof: pending"
     elif verdict == "NOT RENEWED":
         summary = "Copyright proof: not renewed"
     else:
         return ""
-    parts = [f'<details class="proof"><summary>{esc(summary)}</summary>']
+    parts = [
+        f'<details class="proof"><summary>{esc(summary)}</summary>',
+        '<div class="proof-parts">',
+    ]
     for section in ("registration", "renewal"):
         entry = proof.get(section)
         if type(entry) is not dict:
             continue
         label = section.capitalize()
+        parts.append('<div class="proof-part">')
         parts.append("<dl>")
         parts.append(f"<dt>{esc(label)} number</dt><dd>{esc(entry.get('number', ''))}</dd>")
-        parts.append(f"<dt>{esc(label)} date</dt><dd>{esc(entry.get('date', ''))}</dd>")
+        # The date a registration entry prints is the date of publication.
+        date_label = "Publication" if section == "registration" else label
+        parts.append(f"<dt>{date_label} date</dt><dd>{esc(entry.get('date', ''))}</dd>")
         parts.append(f"<dt>{esc(label)} claimant</dt><dd>{esc(entry.get('claimant', ''))}</dd>")
         if section == "renewal":
             parts.append(f"<dt>{esc(label)} basis</dt><dd>{esc(entry.get('basis', ''))}</dd>")
@@ -137,7 +162,10 @@ def render_proof(work: dict) -> str:
             )
             parts.append(f"<figcaption>{esc(caption)}</figcaption>")
             parts.append("</figure>")
-    parts.append(f'<p><a href="{esc(proof.get("report", ""))}">Full proof report</a></p></details>')
+        parts.append("</div>")
+    parts.append("</div>")
+    report = esc(proof.get("report", ""))
+    parts.append(f'<p class="report"><a href="{report}">Full proof report</a></p></details>')
     return "\n".join(parts)
 
 
@@ -160,16 +188,41 @@ def _creator_groups(creators: list[dict]) -> list[str]:
     return rendered
 
 
+def term_steps(work: dict) -> list[str]:
+    """The copyright steps before a work is free: published, then renewed.
+
+    The date a catalog entry prints after the claimant is the publication
+    date. It's used only when it agrees with the work's own year. A renewal is
+    shown only when the proof passed.
+    """
+    published = esc(work["published"])
+    renewed = None
+    proof = work.get("proof")
+    if type(proof) is dict:
+        reg, ren = proof.get("registration"), proof.get("renewal")
+        exact = cce_date(reg.get("date")) if type(reg) is dict else None
+        if exact is not None and exact[:4] == str(work["published"]):
+            published = time_tag(exact)
+        if proof.get("verdict") == "PASS" and type(ren) is dict:
+            renewed = cce_date(ren.get("date"))
+    steps = [f"<li><b>Published</b> {published}</li>"]
+    if renewed is not None:
+        steps.append(f"<li><b>Copyright renewed</b> {time_tag(renewed)}</li>")
+    return steps
+
+
 def render_work(work: dict, today: str) -> str:
     """Render one work as an <article>, skipping TODOs and empty blocks."""
     parts: list[str] = []
     parts.append(f'<article class="work" id="{esc(work["id"])}">')
+    parts.append('<div class="work-head">')
     parts.append(f"<h3>{esc(work['title'])}</h3>")
     groups = _creator_groups(work.get("creators", []))
-    parts.append(f'<p class="creators">{" · ".join(groups)} · {esc(work["published"])}</p>')
+    parts.append(f'<p class="creators">{" · ".join(groups)}</p>')
     hook = work.get("hook")
     if isinstance(hook, str) and not is_todo(hook):
         parts.append(f'<p class="hook">{esc(hook)}</p>')
+    parts.append('</div><div class="work-body">')
 
     free_items: list[str] = []
     for item in work.get("free", []):
@@ -181,16 +234,22 @@ def render_work(work: dict, today: str) -> str:
             what = prot.get("what")
             if isinstance(what, str) and not is_todo(what):
                 free_items.append(f"{esc(what)} (since {time_tag(pd)})")
+    # One timeline replaces the year, the repeated "Free to use from" block and
+    # the coded dates: published, renewed, free.
+    steps = term_steps(work)
     if free_items:
         pd_date = work.get("pd_date")
         if isinstance(pd_date, str) and today < pd_date:
-            heading = f"Free to use from {time_tag(pd_date)}"
+            heading, state = f"Free to use from {time_tag(pd_date)}", "waiting"
         else:
-            heading = "Free to use"
-        parts.append(f'<h4>{heading}</h4><ul class="free">')
-        for item in free_items:
-            parts.append(f"<li>{item}</li>")
-        parts.append("</ul>")
+            heading, state = "Free to use", "free-now"
+        listed = "".join(f"<li>{item}</li>" for item in free_items)
+        steps.append(
+            f'<li class="term-end {state}"><h4>{heading}</h4><ul class="free">{listed}</ul></li>'
+        )
+    parts.append(f'<ol class="term steps-{len(steps)}">')
+    parts.extend(steps)
+    parts.append("</ol>")
 
     prot_items: list[str] = []
     for prot in work.get("protected", []):
@@ -238,7 +297,7 @@ def render_work(work: dict, today: str) -> str:
             src_items.append(esc(str(s)))
     parts.append(f'<p class="sources">Sources: {", ".join(src_items)}</p>')
 
-    parts.append("</article>")
+    parts.append("</div></article>")
     return "\n".join(parts)
 
 

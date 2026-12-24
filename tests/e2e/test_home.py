@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import time
 from datetime import UTC, datetime
 
 import pytest
@@ -211,5 +212,45 @@ def test_fragment_404_shows_status(browser, base_url):
         expect(page.locator("#status")).to_contain_text("Couldn't load fragments/2027.html")
         expect(page.locator("#list article")).to_have_count(0)
         expect(page.locator("#list")).not_to_contain_text("Page not found")
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_nothing_jumps_while_the_page_loads(browser, browser_name, base_url, width):
+    """The first work must not move once the script and the list arrive late."""
+    if browser_name != "chromium":
+        pytest.skip("only Chromium reports layout shifts")
+    context, page = _new_page(browser, base_url, viewport={"width": width, "height": 812})
+    try:
+        page.add_init_script(
+            "window.shift = 0;"
+            "new PerformanceObserver((list) => {"
+            "  for (const entry of list.getEntries()) window.shift += entry.value;"
+            "}).observe({ type: 'layout-shift', buffered: true });"
+        )
+
+        def late(route):
+            time.sleep(0.3)
+            route.continue_()
+
+        page.route("**/js/home.js", late)
+        page.route("**/fragments/*.html", late)
+        page.goto("/")
+        expect(page.locator("#list article").first).to_be_visible()
+        page.wait_for_timeout(200)
+        assert page.evaluate("window.shift") < 0.1  # "good" in Core Web Vitals
+    finally:
+        context.close()
+
+
+def test_failed_list_leaves_no_blank_space(browser, base_url):
+    context, page = _new_page(browser, base_url)
+    try:
+        page.route("**/fragments/*.html", lambda route: route.fulfill(status=404, body=""))
+        page.goto("/")
+        expect(page.locator("#status")).not_to_be_empty()
+        expect(page.locator("#list")).not_to_have_attribute("aria-busy", "true")
+        assert page.locator("#list").evaluate("el => el.offsetHeight") == 0
     finally:
         context.close()

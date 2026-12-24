@@ -71,6 +71,21 @@ async function showFragment(year) {
   return html;
 }
 
+// Days are the headline and the ticking time is secondary, so each gets its
+// own element. The combined text stays "7 days 04:59:59".
+function showCountdown(text) {
+  if (countdown.children.length === 0) {
+    const days = document.createElement('span');
+    days.className = 'days';
+    const time = document.createElement('span');
+    time.className = 'time';
+    countdown.replaceChildren(days, ' ', time);
+  }
+  const cut = text.lastIndexOf(' ');
+  countdown.firstElementChild.textContent = text.slice(0, cut);
+  countdown.lastElementChild.textContent = text.slice(cut + 1);
+}
+
 function renderPrevious() {
   const years = previousYears(new Date(), config.years, zone);
   previousList.textContent = '';
@@ -115,13 +130,7 @@ async function render(view) {
     } else {
       intro.textContent = progress;
       list.textContent = '';
-    }
-  }
-
-  if (fragmentYear !== null) {
-    const html = await showFragment(fragmentYear);
-    if (id === renderId) {
-      list.innerHTML = html;
+      list.removeAttribute('aria-busy');
     }
   }
 
@@ -141,6 +150,18 @@ async function render(view) {
 
   renderPrevious();
   document.title = heading.textContent;
+  document.querySelector('.hero').classList.remove('loading');
+
+  // Last, because it waits for the network and everything above shouldn't.
+  // aria-busy also holds the list's space, so nothing below it jumps.
+  if (fragmentYear !== null) {
+    list.setAttribute('aria-busy', 'true');
+    const html = await showFragment(fragmentYear);
+    if (id === renderId) {
+      list.innerHTML = html;
+      list.removeAttribute('aria-busy');
+    }
+  }
 }
 
 function tick() {
@@ -151,7 +172,7 @@ function tick() {
   }
   if (view.target) {
     const t = timeLeft(now, view.target);
-    countdown.textContent = formatCountdown(t);
+    showCountdown(formatCountdown(t));
     const spoken = `${formatCountdownSpoken(t)} until Public Domain Day ${ymd(view.target, zone).y}.`;
     if (spoken !== lastSr) {
       countdownSr.textContent = spoken;

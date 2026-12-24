@@ -12,12 +12,15 @@ import sys
 import zlib
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
 import render
 from render import (
     CATEGORY_LABELS,
     CATEGORY_ORDER,
+    cce_date,
     esc,
     format_date,
     link_label,
@@ -193,9 +196,9 @@ def test_render_work_proof_block(tmp_path, monkeypatch):
         }
     )
     html = render_work(work, "2026-12-17")
-    assert "<summary>Copyright proof: renewed R2 (3Mar58)</summary>" in html
+    assert "<summary>Copyright proof: renewal R2</summary>" in html
     assert "<dt>Registration number</dt><dd>LP1</dd>" in html
-    assert "<dt>Registration date</dt><dd>1Feb31</dd>" in html
+    assert "<dt>Publication date</dt><dd>1Feb31</dd>" in html
     assert "<dt>Registration claimant</dt><dd>Reg Claimant</dd>" in html
     assert "<dt>Catalog of Copyright Entries</dt><dd>Reg Volume, p. 5</dd>" in html
     assert "<dt>Renewal number</dt><dd>R2</dd>" in html
@@ -320,7 +323,7 @@ def test_render_work_proof_escapes_values():
     assert "Claimant &amp; Co." in html
     assert "&lt;script&gt;entry text&lt;/script&gt;" in html
     assert "<script>entry text</script>" not in html
-    assert "<summary>Copyright proof: renewed R&amp;lt;99&amp;gt; (1Jul58)</summary>" in html
+    assert "<summary>Copyright proof: renewal R&amp;lt;99&amp;gt;</summary>" in html
 
 
 def test_free_heading_names_date_until_pd_date():
@@ -340,3 +343,64 @@ def test_free_heading_names_date_until_pd_date():
     assert '<h4>Free to use from <time datetime="2027-01-01">January 1, 2027</time></h4>' in before
     after = render_work(work, "2027-01-01")
     assert "<h4>Free to use</h4>" in after
+
+
+@pytest.mark.parametrize(
+    ("printed", "iso"),
+    [
+        ("16Nov31", "1931-11-16"),
+        ("1Jul58", "1958-07-01"),
+        ("31Feb31", None),
+        ("16Nox31", None),
+        ("TODO", None),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_cce_date(printed, iso):
+    assert cce_date(printed) == iso
+
+
+def _dated_proof(verdict="PASS", published="16Nov31", renewed="12Oct59"):
+    return {
+        "verdict": verdict,
+        "report": "/assets/proofs/w/w.md",
+        "registration": {"date": published},
+        "renewal": {"date": renewed, "number": "R1"},
+    }
+
+
+PUBLISHED = "<li><b>Published</b> "
+RENEWED = "<li><b>Copyright renewed</b> "
+
+
+def test_timeline_shows_published_renewed_then_free():
+    html = render_work(make_work(proof=_dated_proof()), "2026-12-17")
+    published = f'{PUBLISHED}<time datetime="1931-11-16">November 16, 1931</time></li>'
+    renewed = f'{RENEWED}<time datetime="1959-10-12">October 12, 1959</time></li>'
+    assert '<ol class="term steps-3">' in html
+    assert html.index(published) < html.index(renewed) < html.index("Free to use from")
+
+
+def test_timeline_marks_a_work_free_from_its_date():
+    work = make_work()
+    assert 'class="term-end waiting"' in render_work(work, "2026-12-31")
+    assert 'class="term-end free-now"' in render_work(work, "2027-01-01")
+
+
+def test_timeline_without_a_proof_gives_the_year_only():
+    html = render_work(make_work(), "2026-12-17")
+    assert '<ol class="term steps-2">' in html
+    assert f"{PUBLISHED}1931</li>" in html
+    assert "renewed" not in html
+
+
+@pytest.mark.parametrize("verdict", ["PENDING", "NOT RENEWED"])
+def test_timeline_claims_a_renewal_only_when_the_proof_passed(verdict):
+    html = render_work(make_work(proof=_dated_proof(verdict=verdict)), "2026-12-17")
+    assert RENEWED not in html
+
+
+def test_timeline_ignores_a_catalog_date_from_another_year():
+    html = render_work(make_work(proof=_dated_proof(published="3Jan32")), "2026-12-17")
+    assert f"{PUBLISHED}1931</li>" in html

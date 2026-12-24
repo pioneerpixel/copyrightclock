@@ -11,6 +11,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
 from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import expect
 
@@ -139,5 +140,57 @@ def test_proofs_on_year_page(browser, base_url):
             response = page.request.get(href)
             assert response.ok, f"{href} returned {response.status}"
         _assert_axe_clean(page)
+    finally:
+        context.close()
+
+
+PATHS = ["/", "/2027/", "/calendar/", "/404.html"]
+
+
+@pytest.mark.parametrize("path", PATHS)
+def test_axe_dark(browser, base_url, path):
+    context, page = _new_page(browser, base_url, bypass_csp=True, color_scheme="dark")
+    try:
+        page.goto(path)
+        if path == "/":
+            expect(page.locator("#list article").first).to_be_visible()
+        _assert_axe_clean(page)
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("path", PATHS)
+def test_phone_layout_fits_and_has_full_size_targets(browser, base_url, path):
+    context, page = _new_page(browser, base_url, viewport={"width": 320, "height": 640})
+    try:
+        page.goto(path)
+        if path == "/":
+            expect(page.locator("#list article").first).to_be_visible()
+        page.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")
+        assert page.evaluate("document.scrollingElement.scrollWidth <= window.innerWidth")
+        small = page.evaluate(
+            """() => [...document.querySelectorAll('a:not(.skip-link), summary')]
+              .filter((el) => el.offsetParent !== null)
+              .map((el) => {
+                const box = el.getBoundingClientRect();
+                return [el.textContent.trim(), box.width, box.height];
+              })
+              .filter(([, width, height]) => width < 43.9 || height < 43.9)"""
+        )
+        assert small == []
+    finally:
+        context.close()
+
+
+def test_calendar_jump_lands_below_the_sticky_links(browser, base_url):
+    context, page = _new_page(browser, base_url)
+    try:
+        page.goto("/calendar/")
+        page.locator(".jump a", has_text="2060").click()
+        expect(page.locator("#y2060")).to_be_in_viewport()
+        bar = page.locator(".jump").bounding_box()
+        year = page.locator("#y2060").bounding_box()
+        assert bar["y"] <= 1
+        assert year["y"] >= bar["y"] + bar["height"]
     finally:
         context.close()

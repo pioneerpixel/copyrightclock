@@ -11,21 +11,23 @@ $head_extra
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header>
+  <header class="masthead">
+    <!-- Navigation comes first: these pages are long, and it used to sit below the last work. -->
+    <nav class="site-nav" aria-label="Site">
+      <ul>
+$nav
+      </ul>
+    </nav>
+    <div class="$hero_class">
 $header
+    </div>
   </header>
   <main id="main">
 $main
   </main>
   <footer>
-    <nav aria-label="Site">
-      <ul>
-        <li><a href="${root}">Countdown</a></li>
-$year_links
-        <li><a href="${root}calendar/">100-year calendar</a></li>
-      </ul>
-    </nav>
     <p>A hobby project. Code and data are CC0 1.0. No cookies, no tracking. Not legal advice: check each work's sources.</p>
+    <p><a class="target" href="#top">Back to top</a></p>
   </footer>
 </body>
 </html>
